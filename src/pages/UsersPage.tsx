@@ -18,7 +18,7 @@ export function UsersPage() {
       <title>{`Users · ${APP_NAME}`}</title>
       <PageHeader
         title="Users"
-        description="Accounts that can sign in to this demonstration, their roles and linked support-team profiles. Read-only."
+        description="Synthetic users and role assignments represented in ResolveDesk. Read-only."
       />
 
       <section aria-labelledby="users-title" className="mt-6 rounded-lg border border-slate-200 bg-white shadow-xs">

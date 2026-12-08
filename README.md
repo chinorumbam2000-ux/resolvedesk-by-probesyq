@@ -2,6 +2,11 @@
 
 **A standalone healthcare application-support and issue-resolution platform**
 
+**[Try the live demo](https://chinorumbam2000-ux.github.io/resolvedesk-by-probesyq/)** (no account needed).
+Recommended path: **Application Analyst** → **Try a guided incident** → follow the laboratory-result scenario.
+
+Report → Triage → Assign → Investigate → Escalate → Corrective action → Validate → Resolve → Close
+
 ResolveDesk is a working healthcare support platform developed as part of the ProbeSyQ product ecosystem,
 currently demonstrated with synthetic healthcare support scenarios.
 
@@ -386,6 +391,7 @@ compose.yaml        Local PostgreSQL
 - [Development](docs/development.md): setup, environment variables, commands, deployment notes.
 - [Recruiter demo](docs/recruiter-demo.md): the static GitHub Pages build, its routing and its limits.
 - [Screenshots](docs/screenshots/README.md): screenshots captured from the recruiter demo.
+- [Portfolio content](docs/portfolio-content.md): recruiter-facing summary, demo path and project descriptions.
 
 ## Limitations
 
