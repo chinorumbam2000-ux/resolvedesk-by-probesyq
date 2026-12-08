@@ -1,0 +1,50 @@
+{
+  "name": "resolvedesk",
+  "private": true,
+  "version": "0.9.0",
+  "description": "ResolveDesk by ProbeSyQ: a standalone healthcare application-support and issue-resolution platform.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "dev:api": "tsx watch --clear-screen=false server/index.ts",
+    "build": "tsc -b && vite build && vite build --config vite.server.config.ts",
+    "start": "node --env-file-if-exists=.env dist-server/start.js",
+    "typecheck": "tsc -b",
+    "lint": "oxlint",
+    "test": "vitest run",
+    "test:db": "vitest run --config vitest.db.config.ts",
+    "test:all": "npm test && npm run test:db",
+    "db:up": "docker compose up -d --wait",
+    "db:down": "docker compose stop",
+    "db:setup": "tsx server/db/cli.ts setup",
+    "db:migrate": "tsx server/db/cli.ts migrate",
+    "db:seed": "tsx server/db/cli.ts seed",
+    "db:reset": "tsx server/db/cli.ts reset"
+  },
+  "dependencies": {
+    "@fastify/static": "^11.0.0",
+    "fastify": "^5.12.8",
+    "lucide-react": "^1.88.0",
+    "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router": "^8.5.3"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^26.6.6",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "oxlint": "^1.94.0",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.15",
+    "typescript": "~7.0.2",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=22.12"
+  }
+}

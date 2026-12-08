@@ -1,0 +1,9 @@
+# Keep LF line endings on every platform. The migration runner checksums each
+# SQL file byte for byte, so a CRLF checkout would make an already-migrated
+# database refuse to start.
+* text=auto eol=lf
+*.sql text eol=lf
+
+*.png binary
+*.jpg binary
+*.ico binary
