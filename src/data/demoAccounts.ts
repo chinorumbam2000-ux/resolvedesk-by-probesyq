@@ -1,4 +1,4 @@
-import type { UserRole } from '../../src/auth/permissions';
+import type { UserRole } from '../auth/permissions';
 
 /**
  * Synthetic demo sign-in accounts. Every person here is fictional; the
@@ -7,6 +7,8 @@ import type { UserRole } from '../../src/auth/permissions';
  * No passwords are written here or anywhere in source control: the seed
  * hashes the password supplied in the DEMO_USER_PASSWORD environment variable
  * (set in your git-ignored .env) for each account, each with its own salt.
+ * The static recruiter demo (src/demo) uses the same accounts as its role
+ * personas, with no sign-in at all.
  */
 
 export interface DemoAccount {

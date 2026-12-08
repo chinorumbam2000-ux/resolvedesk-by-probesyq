@@ -2,9 +2,8 @@ import { can, type AuthUser, type Permission } from '../src/auth/permissions';
 import { PermissionDeniedError, TicketActionError, TicketValidationError } from '../src/services/ticketErrors';
 import type { Analyst, Ticket } from '../src/types/ticket';
 import { toRequesterTicket, type RequesterTicket } from '../src/utils/requesterView';
-import { isLaterStateOf } from '../src/utils/ticketHistory';
+import { ADMIN_ACTOR_ROLE, applyTicketAction, InvalidChangeError, isValidRecord, type TicketAction } from '../src/utils/ticketAction';
 import { accountRequesterFields, createNewTicket, validateTicketDraft } from '../src/utils/ticketIntake';
-import { parseTicketRecord } from '../src/utils/ticketSchema';
 import {
   addInvestigationNote,
   assignTicket,
@@ -12,12 +11,8 @@ import {
   changeTicketStatus,
   closeTicket,
   escalateTicket,
-  latestEventId,
   resolveTicket,
   resumeInvestigation,
-  staleFormError,
-  type ActionContext,
-  type ActionResult,
   type Actor,
 } from '../src/utils/ticketWorkflow';
 import { isConcurrencyConflict, withTransaction, type Db, type Queryable } from './db/pool';
@@ -32,11 +27,11 @@ import * as repo from './db/ticketRepository';
  *
  * Each analyst action runs in one database transaction:
  *   1. read the ticket's current state and version;
- *   2. apply the shared workflow rule (the same function the browser uses to
- *      check the form), never trusting the client;
- *   3. reject the change if the form was based on an older state of the
- *      ticket (`basedOn`, the latest event id the analyst saw);
- *   4. confirm the result is valid and only appends to the history;
+ *   2-4. applyTicketAction (src/utils/ticketAction.ts): apply the shared
+ *      workflow rule (the same function the browser uses to check the form),
+ *      never trusting the client; reject the change if the form was based on
+ *      an older state of the ticket (`basedOn`, the latest event id the
+ *      analyst saw); confirm the result is valid and only appends to the history;
  *   5. update the ticket only if its version is unchanged, append the new
  *      notes / escalations / events (recording the signed-in account), and commit.
  * Any failure rolls the whole change back.
@@ -44,15 +39,7 @@ import * as repo from './db/ticketRepository';
 
 export const STALE_SAVE_MESSAGE =
   'This ticket changed while your change was being saved. Review the latest activity, then submit again.';
-export const MISSING_BASIS_MESSAGE = 'This form did not say which version of the ticket it was based on. Reload the ticket and try again.';
-
-/** A change produced an invalid ticket state (a bug, never a user error); nothing is saved. */
-export class InvalidChangeError extends Error {
-  constructor(id: string) {
-    super(`Refusing to save an invalid state for ticket ${id}.`);
-    this.name = 'InvalidChangeError';
-  }
-}
+export { InvalidChangeError, MISSING_BASIS_MESSAGE } from '../src/utils/ticketAction';
 
 export class ConfigurationError extends Error {
   constructor(message: string) {
@@ -69,19 +56,10 @@ export interface TicketCommandOptions {
   afterWrite?: (client: Queryable, ticket: Ticket) => Promise<void>;
 }
 
-type Action = (ticket: Ticket, input: unknown, ctx: ActionContext) => ActionResult;
-
 /** Throws PermissionDeniedError unless the user's role grants the permission. */
 export function assertCan(user: AuthUser | null | undefined, permission: Permission): asserts user is AuthUser {
   if (!can(user, permission)) throw new PermissionDeniedError();
 }
-
-/** Display text for the administrator role when the account has no support-team profile. */
-const ADMIN_ACTOR_ROLE = 'Support Administrator';
-
-/** A valid record survives a JSON round trip and the shared schema checks unchanged. */
-const isValidRecord = (ticket: Ticket, analysts: readonly Analyst[]) =>
-  parseTicketRecord(JSON.parse(JSON.stringify(ticket)), analysts) !== null;
 
 export function createTicketCommands({ db, now = () => new Date(), log = console, afterWrite }: TicketCommandOptions) {
   /** Who the audit history records for this user: their support-team profile, or the administrator account itself. */
@@ -97,7 +75,7 @@ export function createTicketCommands({ db, now = () => new Date(), log = console
 
   const onInvalid = (id: string) => log.warn(`ResolveDesk: stored ticket ${id} failed validation and was left out.`);
 
-  const perform = (permission: Permission, action: Action) => async (user: AuthUser, ticketId: string, input: unknown): Promise<Ticket> => {
+  const perform = (permission: Permission, action: TicketAction) => async (user: AuthUser, ticketId: string, input: unknown): Promise<Ticket> => {
     assertCan(user, permission);
     try {
       return await withTransaction(db, async (client) => {
@@ -105,27 +83,10 @@ export function createTicketCommands({ db, now = () => new Date(), log = console
         const actor = resolveActor(user, analysts);
         const stored = await repo.findTicket(client, ticketId, analysts);
         if (!stored) throw new TicketActionError({ form: `Ticket ${ticketId} was not found.` }, 'not_found');
-        const { ticket } = stored;
-
-        const raw = input && typeof input === 'object' ? (input as Record<string, unknown>) : {};
-        const basedOn = typeof raw.basedOn === 'string' ? raw.basedOn.trim() : '';
-        const stale = basedOn !== '' && basedOn !== latestEventId(ticket);
-
-        // The workflow rule decides first, so its specific messages ("already
-        // Pending", "closed and is read-only") explain a change that has
-        // already happened; a change still allowed is refused if it was made
-        // against an older state of the ticket.
-        const result = action(ticket, input, { actor, analysts, now: now() });
-        if (!result.ok) throw new TicketActionError(result.errors, stale ? 'stale' : 'rejected');
-        if (!basedOn) throw new TicketActionError({ form: MISSING_BASIS_MESSAGE });
-        if (stale) throw new TicketActionError({ form: staleFormError(ticket, basedOn)! }, 'stale');
-
-        if (!isValidRecord(result.ticket, analysts) || !isLaterStateOf(ticket, result.ticket)) {
-          throw new InvalidChangeError(ticket.id);
-        }
-        await repo.saveTicketChange(client, stored, result.ticket, analysts, { userId: user.id, role: user.role });
-        await afterWrite?.(client, result.ticket);
-        return result.ticket;
+        const changed = applyTicketAction(stored.ticket, input, action, { actor, analysts, now: now() });
+        await repo.saveTicketChange(client, stored, changed, analysts, { userId: user.id, role: user.role });
+        await afterWrite?.(client, changed);
+        return changed;
       });
     } catch (error) {
       if (error instanceof repo.ConcurrentUpdateError || isConcurrencyConflict(error)) {

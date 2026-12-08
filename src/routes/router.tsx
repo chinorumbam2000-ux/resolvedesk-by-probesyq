@@ -1,7 +1,10 @@
-import { createBrowserRouter } from 'react-router';
+import { createBrowserRouter, createHashRouter } from 'react-router';
+import { SIGN_IN_PATH } from '../auth/session';
 import { ROOT_ROUTE_ID } from '../auth/useCurrentUser';
 import { AppShell } from '../components/layout/AppShell';
 import { InitialLoading } from '../components/layout/InitialLoading';
+import { IS_DEMO } from '../config/runtime';
+import { DemoEntryPage } from '../demo/DemoEntryPage';
 import { DashboardPage } from '../pages/DashboardPage';
 import { DataErrorPage } from '../pages/DataErrorPage';
 import { NotFoundPage } from '../pages/NotFoundPage';
@@ -34,10 +37,19 @@ import {
 // Each page has DataErrorPage as its error boundary: if data cannot be
 // loaded, or the user may not see it, the message appears inside the
 // application shell and the navigation stays available.
-export const router = createBrowserRouter([
+//
+// The full application uses ordinary paths (browser history); its server
+// serves the page for every route. The static recruiter demo is served by
+// GitHub Pages, which has no such fallback, so the demo alone routes with the
+// URL hash (/resolvedesk-by-probesyq/#/tickets/INC-1001): refreshes and deep
+// links then always load the page. Its entry page is the role selector.
+const createRouter = IS_DEMO ? createHashRouter : createBrowserRouter;
+const EntryPage = IS_DEMO ? DemoEntryPage : SignInPage;
+
+export const router = createRouter([
   {
-    path: '/sign-in',
-    Component: SignInPage,
+    path: SIGN_IN_PATH,
+    Component: EntryPage,
     loader: signInLoader,
     ErrorBoundary: RouteErrorPage,
     hydrateFallbackElement: <InitialLoading />,

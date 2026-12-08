@@ -1,4 +1,5 @@
 import { redirect } from 'react-router';
+import { IS_DEMO } from '../config/runtime';
 import { AuthenticationRequiredError, ticketService } from '../services/ticketService';
 import type { AuthUser } from './permissions';
 
@@ -34,7 +35,8 @@ export function forgetSession(): void {
   current = null;
 }
 
-export const SIGN_IN_PATH = '/sign-in';
+/** The sign-in page; in the static recruiter demo, the role selector that replaces it. */
+export const SIGN_IN_PATH = IS_DEMO ? '/explore' : '/sign-in';
 
 /**
  * A safe place to return to after signing in: a path on this site only (never

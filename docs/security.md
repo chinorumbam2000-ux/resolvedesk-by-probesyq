@@ -113,8 +113,18 @@ are capped in size so a flood of addresses cannot exhaust memory.
 - `.env` (database password, demo password) is git-ignored; `.env.example` holds placeholders only.
 - The development database container is bound to `127.0.0.1`.
 - `npm run db:reset` refuses to run with `NODE_ENV=production` or against a non-local database, and there is
-  no reset control in the application.
+  no reset control in the application. (The recruiter demo's Reset Demo only restores the visitor's in-browser
+  copy of the synthetic data; see below.)
 - Integration tests run only against a database whose name ends in `_test`.
+
+## Static recruiter demo
+
+The public demo on GitHub Pages ([recruiter-demo.md](recruiter-demo.md)) is a static build with no server,
+database, accounts or passwords. It contains the synthetic seed data and nothing else: the demo build does not
+read `.env`, and the deployment workflow fails if the bundle contains database or password configuration.
+Choosing a role is not authentication. The demo applies the shared permission table so each role sees what it
+would see in the full application, but that protects nothing: everything in the bundle is public synthetic
+data. The access controls described above are those of the full application.
 
 ## Known limitations
 

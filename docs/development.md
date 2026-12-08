@@ -83,6 +83,7 @@ unless its name ends in `_test`. They never touch the development database.
 | `npm run lint` | Lint with oxlint. |
 | `npm run build` | Type-check, build the frontend to `dist/` and the server to `dist-server/`. |
 | `npm start` | Run the built server in production mode: the API and the built app on one origin (http://127.0.0.1:3001 by default). |
+| `npm run dev:demo` / `npm run build:demo` / `npm run preview:demo` | The static recruiter demo: run it, build it to `dist-demo/`, or serve the build. No API, database or `.env` needed. See [recruiter-demo.md](recruiter-demo.md). |
 
 ## Troubleshooting
 
@@ -98,7 +99,9 @@ unless its name ends in `_test`. They never touch the development database.
 
 ## Deployment notes
 
-ResolveDesk has not been deployed publicly yet. These points will matter when it is:
+The full-stack application has not been deployed publicly yet. (The static recruiter demo is published to
+GitHub Pages; see [recruiter-demo.md](recruiter-demo.md). It needs none of the points below.) These points will
+matter when the full application is deployed:
 
 - **Build and start:** `npm run build`, then `npm start`. `NODE_ENV` defaults to `production`, which serves
   the built frontend from the API, forces `Secure` cookies and disables `db:reset`. Set `API_HOST=0.0.0.0` in

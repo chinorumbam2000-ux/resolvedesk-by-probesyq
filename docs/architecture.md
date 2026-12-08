@@ -89,11 +89,19 @@ The workflow is defined once, as pure TypeScript functions in `src/utils/`:
 
 - `ticketIntake.ts`: what a valid new ticket looks like, including the patient-identifier safeguard;
 - `ticketWorkflow.ts`: the status lifecycle, which actions a ticket allows, and how each action changes it;
+- `ticketAction.ts`: applying an action to a ticket's current state, with the stale-form check and the
+  validity checks on the result (run by the API in its transaction, and by the recruiter demo's store);
 - `ticketSchema.ts`: consistency rules every stored ticket must satisfy.
 
 The browser uses these functions to show errors as the user types. The API runs the same functions on every
 request against the ticket as it is in the database, and never trusts what the browser says the ticket
 looks like. See [support-workflow.md](support-workflow.md) for the rules themselves.
+
+## Recruiter demo build
+
+A separate static build (`npm run build:demo`) replaces the HTTP ticket service with an in-memory store of the
+synthetic seed data, so the same pages run on GitHub Pages without the API or database. It reuses the shared
+workflow, intake and permission rules above. See [recruiter-demo.md](recruiter-demo.md).
 
 ## Authentication and sessions
 
@@ -188,7 +196,7 @@ All seed data is synthetic and lives in source control so it can be reviewed:
   builds each ticket's history from those steps with the application's own transition rules and event
   builders, so seeded history looks exactly like history the application records;
 - `src/data/analysts.ts`: the six-person support team;
-- `server/db/demoAccounts.ts`: the demo sign-in accounts on the reserved `resolvedesk.example` domain.
+- `src/data/demoAccounts.ts`: the demo sign-in accounts on the reserved `resolvedesk.example` domain.
 
 The demo password is never in source control: it is read from `DEMO_USER_PASSWORD` at seeding time and stored
 only as a hash. Data-quality tests check that every seeded ticket uses the controlled vocabularies and is internally

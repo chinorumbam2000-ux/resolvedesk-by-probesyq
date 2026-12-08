@@ -3,6 +3,8 @@ import { LoaderCircle, LogOut, Menu } from 'lucide-react';
 import type { AuthUser } from '../../auth/permissions';
 import { forgetSession, SIGN_IN_PATH } from '../../auth/session';
 import { APP_NAME, APP_SUBTITLE, APP_VENDOR } from '../../config/app';
+import { IS_DEMO } from '../../config/runtime';
+import { SwitchRoleButton } from '../../demo/SwitchRoleButton';
 import { ticketService } from '../../services/ticketService';
 import { BrandMark } from './BrandLockup';
 
@@ -110,7 +112,7 @@ export function TopBar({ user, onOpenNavigation, navigationOpen }: TopBarProps) 
             <span className="hidden max-w-[12rem] truncate text-xs text-slate-500 md:block">{user.jobTitle}</span>
             <span className="sr-only md:hidden">{user.jobTitle}</span>
           </p>
-          <SignOutButton />
+          {IS_DEMO ? <SwitchRoleButton /> : <SignOutButton />}
         </div>
       </div>
     </header>

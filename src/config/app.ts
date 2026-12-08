@@ -13,3 +13,12 @@ export const DEMO_NOTICE = {
   title: 'Demonstration Environment',
   body: 'This environment uses synthetic data only. No real patient information or protected health information (PHI) is used.',
 } as const;
+
+/** The public source repository: the complete full-stack implementation. */
+export const REPOSITORY_URL = 'https://github.com/chinorumbam2000-ux/resolvedesk-by-probesyq';
+
+/** The notice the static recruiter demo build shows in place of DEMO_NOTICE. */
+export const RECRUITER_DEMO_NOTICE = {
+  title: 'Recruiter Demo · Synthetic Data',
+  body: 'This public demo uses a fixed synthetic dataset. No real patient information or protected health information (PHI) is used. Demo-session changes reset when the page is refreshed.',
+} as const;

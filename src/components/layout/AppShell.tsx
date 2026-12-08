@@ -3,6 +3,8 @@ import { Outlet, ScrollRestoration } from 'react-router';
 import { X } from 'lucide-react';
 import { onSessionEnded } from '../../auth/session';
 import { useCurrentUser } from '../../auth/useCurrentUser';
+import { IS_DEMO } from '../../config/runtime';
+import { DemoBanner } from '../../demo/DemoBanner';
 import { ReauthDialog } from './ReauthDialog';
 import { Sidebar } from './Sidebar';
 import { TopBar } from './TopBar';
@@ -66,6 +68,7 @@ export function AppShell() {
         <TopBar user={user} onOpenNavigation={() => setMobileNavOpen(true)} navigationOpen={mobileNavOpen} />
         <main id="main-content" tabIndex={-1} className="flex-1 px-4 py-6 focus:outline-none sm:px-6 lg:px-8 lg:py-8">
           <div className="mx-auto max-w-7xl">
+            {IS_DEMO && <DemoBanner user={user} />}
             <Outlet />
           </div>
         </main>

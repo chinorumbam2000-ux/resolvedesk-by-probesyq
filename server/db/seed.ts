@@ -4,7 +4,7 @@ import { seedTickets } from '../../src/data/tickets';
 import type { Analyst, Ticket } from '../../src/types/ticket';
 import { parseTicketRecord } from '../../src/utils/ticketSchema';
 import { hashPassword, passwordPolicyError, type ScryptParams } from '../auth/passwords';
-import { DEMO_ACCOUNTS, type DemoAccount } from './demoAccounts';
+import { DEMO_ACCOUNTS, type DemoAccount } from '../../src/data/demoAccounts';
 import { withTransaction, type Db, type DbClient } from './pool';
 import { insertTickets } from './ticketRepository';
 
@@ -12,7 +12,7 @@ import { insertTickets } from './ticketRepository';
  * Loads the synthetic dataset into the database. The seed files remain the
  * source of truth for the demonstration data: 24 synthetic tickets and 6
  * synthetic analysts (src/data), with their original ids, plus the synthetic
- * demo sign-in accounts (./demoAccounts.ts). No real patients, employees,
+ * demo sign-in accounts (src/data/demoAccounts.ts). No real patients, employees,
  * hospitals or production systems are represented.
  */
 

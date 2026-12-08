@@ -6,7 +6,7 @@ import { buildApp } from '../app';
 import { createAuthService } from '../auth/authService';
 import type { ScryptParams } from '../auth/passwords';
 import { createSignInLimiter, type SignInLimiter } from '../auth/rateLimit';
-import { DEMO_EMAIL_DOMAIN } from '../db/demoAccounts';
+import { DEMO_EMAIL_DOMAIN } from '../../src/data/demoAccounts';
 import { createPool, type Db, type Queryable } from '../db/pool';
 import { DEFAULT_SEED, resetDatabase } from '../db/seed';
 import { createTicketCommands } from '../ticketCommands';

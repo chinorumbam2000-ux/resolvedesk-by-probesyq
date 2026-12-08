@@ -1,4 +1,6 @@
 import { AUTH_MESSAGES, type AuthUser } from '../auth/permissions';
+import { IS_DEMO } from '../config/runtime';
+import { demoTicketService } from '../demo/demoTicketService';
 import type { Ticket } from '../types/ticket';
 import type { RequesterTicket } from '../utils/requesterView';
 import {
@@ -266,7 +268,11 @@ export function createTicketService({ fetch: fetchImpl, baseUrl = '', timeoutMs 
 
 export type TicketService = ReturnType<typeof createTicketService>;
 
-/** The application's ticket service: the ResolveDesk API on the same origin. */
-export const ticketService = createTicketService();
+/**
+ * The application's ticket service: the ResolveDesk API on the same origin.
+ * In the static recruiter demo build (and only there), the same interface is
+ * served by the in-memory synthetic demo store instead (src/demo).
+ */
+export const ticketService: TicketService = IS_DEMO ? demoTicketService() : createTicketService();
 
 export const { listTickets, getTicketById, listAnalysts, createTicket } = ticketService;
