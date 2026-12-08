@@ -14,12 +14,13 @@ role may do.
 
 | At a glance | |
 | --- | --- |
-| **Version** | 0.9.0: feature-complete MVP, not yet publicly deployed |
+| **Version** | 0.9.0: feature-complete MVP (the full stack is not yet publicly deployed) |
+| **Live demo** | [Recruiter demo on GitHub Pages](https://chinorumbam2000-ux.github.io/resolvedesk-by-probesyq/): static, synthetic data, no sign-in |
 | **Built with** | React, TypeScript, Vite, Tailwind CSS · Node.js, Fastify · PostgreSQL 17 |
 | **Security** | Server-side sessions, scrypt password hashing, role-based access enforced by the API |
 | **Data** | Synthetic healthcare support scenarios only; no PHI |
 | **Try it locally** | Six commands: see [Getting started](#getting-started) |
-| **Documentation** | [Architecture](docs/architecture.md) · [Support workflow](docs/support-workflow.md) · [Security](docs/security.md) · [Development](docs/development.md) |
+| **Documentation** | [Architecture](docs/architecture.md) · [Support workflow](docs/support-workflow.md) · [Security](docs/security.md) · [Development](docs/development.md) · [Recruiter demo](docs/recruiter-demo.md) |
 
 The current release supports issues across:
 
@@ -35,6 +36,39 @@ The current release supports issues across:
 > health information (PHI). It is a working application, and it also serves as a public demonstration of practical
 > EHR, LIS and clinical application-support expertise. It has not been deployed for, or certified for, real
 > clinical use (see [Limitations](#limitations)).
+
+## Live Recruiter Demo
+
+**[Open the recruiter demo](https://chinorumbam2000-ux.github.io/resolvedesk-by-probesyq/)**: https://chinorumbam2000-ux.github.io/resolvedesk-by-probesyq/
+
+Choose a role (Application Analyst, Requester or Support Administrator) and explore ResolveDesk with no account.
+The guided incident follows a laboratory result that did not reach the EHR, from the first report to validated
+closure, and then lets you finish an escalated incident yourself.
+
+- **A static synthetic demo.** It runs entirely in the browser on GitHub Pages, with a fixed synthetic dataset
+  and no server, database or sign-in. No real patient information or PHI is used.
+- **The same application code.** It uses ResolveDesk's own pages and its shared workflow, intake and permission
+  rules; only the ticket service is swapped for an in-memory copy of the seed data.
+- **Session-only changes.** What you change (assigning, escalating, resolving, creating tickets) stays in your
+  browser tab. It is not saved or shared with anyone else, and refreshing the page or **Reset Demo** restores
+  the original data.
+- **The full implementation is this repository:** React frontend, Fastify API, PostgreSQL persistence,
+  authentication with server-side sessions, role-based access control, transactional workflow actions and
+  concurrency protection (see [Architecture](#architecture) and [docs/recruiter-demo.md](docs/recruiter-demo.md)).
+
+**Support Operations Dashboard** (Application Analyst)
+
+![Support Operations Dashboard with ticket metrics and recent tickets](docs/screenshots/02-analyst-dashboard.png)
+
+**Ticket detail: laboratory result not appearing in the EHR**, with the guided-incident walkthrough
+
+![Ticket INC-1001: CBC results not appearing in the EHR, with the guided incident panel](docs/screenshots/04-ticket-detail-ehr-lis.png)
+
+**Investigation, root cause, resolution and validation**
+
+![Investigation notes beside the documented root cause, resolution and validation of INC-1001](docs/screenshots/07-resolution-validation.png)
+
+More screenshots: [docs/screenshots](docs/screenshots/README.md).
 
 ## Key capabilities
 
@@ -274,6 +308,7 @@ Open http://localhost:5173 and sign in with any of these fictional accounts, usi
 | `npm run db:migrate` / `npm run db:seed` | Apply migrations / seed an empty database |
 | `npm run db:reset` | **Development only:** erase and re-seed a local database |
 | `npm run db:down` | Stop the database container (data is kept) |
+| `npm run dev:demo` / `npm run build:demo` | Run / build the static recruiter demo (no database needed) |
 
 ## Database
 
@@ -331,13 +366,15 @@ src/                React app and code shared with the server
   pages/            One component per route
   routes/           Router, loaders and actions
   services/         HTTP client for the API, and the API contract
+  demo/             Static recruiter demo: in-memory synthetic store, role selector, demo banner
   utils/            Shared rules: intake, workflow, stored-record checks, metrics, queue
   types/ data/      Domain model and vocabularies; synthetic seed data
 server/             API server
   auth/             Password hashing, sessions, sign-in rate limit
   db/               Connection pool, migrations, repositories, seed and database CLI
   test/             Database integration tests
-docs/               Architecture, support workflow, security, development, screenshots
+docs/               Architecture, support workflow, security, development, recruiter demo, screenshots
+.github/workflows/  GitHub Pages deployment of the recruiter demo
 compose.yaml        Local PostgreSQL
 ```
 
@@ -347,7 +384,8 @@ compose.yaml        Local PostgreSQL
 - [Support workflow](docs/support-workflow.md): the healthcare support model and why its rules exist.
 - [Security](docs/security.md): implemented controls and known limitations.
 - [Development](docs/development.md): setup, environment variables, commands, deployment notes.
-- [Screenshots](docs/screenshots/): product screenshots (to be added).
+- [Recruiter demo](docs/recruiter-demo.md): the static GitHub Pages build, its routing and its limits.
+- [Screenshots](docs/screenshots/README.md): screenshots captured from the recruiter demo.
 
 ## Limitations
 
@@ -358,7 +396,8 @@ compose.yaml        Local PostgreSQL
 - **Data:** synthetic data only; no production PHI.
 - **Scope:** no email or notification infrastructure, enterprise SLA tracking, attachments, reporting module or
   knowledge base.
-- **Deployment:** not yet deployed publicly, and not deployed, certified or approved for real clinical use.
+- **Deployment:** the full-stack application is not yet deployed publicly (the public recruiter demo is a
+  static, synthetic build), and it is not deployed, certified or approved for real clinical use.
   ResolveDesk does not provide the operational controls a production clinical system needs (enterprise
   identity, audit review, backup and recovery, monitoring, incident response). See the
   [deployment notes](docs/development.md#deployment-notes).
