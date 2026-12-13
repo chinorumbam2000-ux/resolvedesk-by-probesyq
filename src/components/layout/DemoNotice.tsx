@@ -1,10 +1,12 @@
 import { ShieldCheck } from 'lucide-react';
-import { DEMO_NOTICE, RECRUITER_DEMO_NOTICE } from '../../config/app';
-import { IS_DEMO } from '../../config/runtime';
+import { DEMO_NOTICE } from '../../config/app';
 
-/** Persistent, low-emphasis synthetic-data disclaimer shown on every page. */
+/**
+ * Persistent, low-emphasis synthetic-data disclaimer shown on every page of
+ * the full application. The recruiter demo shows its banner instead.
+ */
 export function DemoNotice() {
-  const notice = IS_DEMO ? RECRUITER_DEMO_NOTICE : DEMO_NOTICE;
+  const notice = DEMO_NOTICE;
   return (
     <aside
       aria-label={notice.title}

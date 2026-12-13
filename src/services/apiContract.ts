@@ -91,6 +91,8 @@ export interface SignInRequest {
   email: string;
   password: string;
 }
+/** Sign-in field lengths: the API's request schema enforces them; the forms use them as input limits. */
+export const SIGN_IN_LIMITS = { email: 254, password: 256 } as const;
 export interface RequesterTicketsResponse {
   tickets: RequesterTicket[];
 }

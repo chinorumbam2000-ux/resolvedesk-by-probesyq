@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { CircleAlert, LoaderCircle } from 'lucide-react';
 import type { AuthUser } from '../../auth/permissions';
 import { rememberSession, SIGN_IN_PATH } from '../../auth/session';
+import { SIGN_IN_LIMITS } from '../../services/apiContract';
 import { ticketService } from '../../services/ticketService';
 import { FieldError } from '../form/FormField';
 import { controlClass } from '../form/controlClass';
@@ -84,7 +85,7 @@ export function ReauthDialog({ user, onClose }: { user: AuthUser; onClose: () =>
               id="reauth-password"
               type="password"
               autoComplete="current-password"
-              maxLength={256}
+              maxLength={SIGN_IN_LIMITS.password}
               value={password}
               onChange={(event) => setPassword(event.target.value)}
               aria-invalid={error ? true : undefined}

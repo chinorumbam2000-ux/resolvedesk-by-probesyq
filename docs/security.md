@@ -39,10 +39,21 @@ been assessed or certified for production clinical use. The current release hold
 ## Authorization
 
 - Roles (Requester, Application Analyst, Support Administrator) and their permissions are defined once, in
-  `src/auth/permissions.ts`.
+  `src/auth/permissions.ts`:
+
+  | Permission | Requester | Application Analyst | Support Administrator |
+  | --- | :---: | :---: | :---: |
+  | Create a ticket (as themself) | ✓ | ✓ | ✓ |
+  | Create a ticket for someone else | | ✓ | ✓ |
+  | View their own tickets (requester view) | ✓ | | |
+  | View every ticket and the queue | | ✓ | ✓ |
+  | Assign, change status or priority, add notes, escalate, resume, resolve, close | | ✓ | ✓ |
+  | View user accounts (read-only) | | | ✓ |
+
 - Every API route declares the permission it needs. A request hook checks the session and permission
   **before the request body is parsed**: 401 without a valid session, 403 without the permission.
-- Every ticket command checks the permission again, so a new route cannot skip the check.
+- Every ticket command checks the permission again, so a new route cannot skip the check. Both checks take
+  the permission from the one table of analyst actions (`TICKET_ACTIONS` in `src/utils/ticketAction.ts`).
 - Requesters can read only their own tickets, through a separate endpoint that returns a reduced view
   (no internal notes, escalation details or analysts' reasons). Asking for someone else's ticket returns 403.
 - A requester's identity on a new ticket comes from their account, not from the request.

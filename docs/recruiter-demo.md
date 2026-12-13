@@ -32,22 +32,31 @@ store instead of the API:
  Recruiter demo:    pages → route loaders/actions → ticketService → synthetic demo store (browser memory)
 ```
 
-The demo store implements the same interface as the HTTP service and follows the same rules as the API:
+The demo store implements the same interface as the HTTP service and shares the server's domain behaviour
+(`src/utils/ticketAction.ts`); only persistence differs:
 
 - every operation checks the persona's role with the shared permission table (`src/auth/permissions.ts`), so a
   requester sees only their own tickets and only the administrator sees Users;
-- every analyst action runs through `applyTicketAction` (`src/utils/ticketAction.ts`), the same function the
-  API runs inside its database transaction: the shared workflow rule decides, a form based on an older state of
+- every analyst action comes from the same action table (`TICKET_ACTIONS`) and runs through
+  `applyTicketAction`, the same function the API runs inside its database transaction: the shared workflow rule decides, a form based on an older state of
   the ticket is refused, and the result must be a valid later state of the same ticket;
-- new tickets are validated with the shared intake rules, and a requester always submits as themself;
+- new tickets are prepared and validated by the same `prepareTicketSubmission`, so a requester always
+  submits as themself;
 - errors are the same typed errors the HTTP service raises, so pages handle them identically.
 
 The demo-specific code lives in `src/demo/`. Only a handful of modules check which build is running
 (`IS_DEMO` in `src/config/runtime.ts`): the ticket service (which store to use), the router (hash routing and
-the role selector as the entry page), the application shell (the demo banner), the top bar (Switch role instead
-of Sign out), the synthetic-data notice, and the entry path. Vite replaces the build mode at build time, so the
+the role selector as the entry page), the application shell (the demo banner in place of the footer notice),
+the top bar (Switch role instead of Sign out), and the entry path. Vite replaces the build mode at build time, so the
 full application's bundle contains none of the demo code or seed data, and the demo bundle contains no API
 client.
+
+## What visitors see
+
+The entry page explains the demo once: what it is, that it uses synthetic data only and needs no account,
+and where the full-stack source is. Inside the application, every page carries a compact banner, **Recruiter
+Demo · Synthetic Data**, with **Reset Demo** and **View Source**; **Switch role** is in the top bar. The
+explanation is not repeated on each page.
 
 ## Personas
 

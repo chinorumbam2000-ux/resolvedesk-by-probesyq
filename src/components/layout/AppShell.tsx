@@ -72,11 +72,13 @@ export function AppShell() {
             <Outlet />
           </div>
         </main>
-        <footer className="px-4 pb-6 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-7xl">
-            <DemoNotice />
-          </div>
-        </footer>
+        {!IS_DEMO && (
+          <footer className="px-4 pb-6 sm:px-6 lg:px-8">
+            <div className="mx-auto max-w-7xl">
+              <DemoNotice />
+            </div>
+          </footer>
+        )}
       </div>
 
       {reauthenticate && <ReauthDialog user={user} onClose={() => setReauthenticate(false)} />}

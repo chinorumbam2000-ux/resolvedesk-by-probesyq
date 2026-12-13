@@ -3,35 +3,28 @@ import { analysts as seedAnalysts } from '../data/analysts';
 import { DEMO_ACCOUNTS, type DemoAccount } from '../data/demoAccounts';
 import { seedTickets } from '../data/tickets';
 import type { UserSummary } from '../services/apiContract';
-import {
-  AuthenticationRequiredError,
-  PermissionDeniedError,
-  TicketActionError,
-  TicketValidationError,
-} from '../services/ticketErrors';
+import { AuthenticationRequiredError, PermissionDeniedError, TicketActionError } from '../services/ticketErrors';
 import type { SignInResult, TicketService } from '../services/ticketService';
 import type { Analyst, Ticket } from '../types/ticket';
 import { toRequesterTicket, type RequesterTicket } from '../utils/requesterView';
-import { ADMIN_ACTOR_ROLE, applyTicketAction, InvalidChangeError, isValidRecord, type TicketAction } from '../utils/ticketAction';
-import { accountRequesterFields, createNewTicket, nextTicketId, validateTicketDraft } from '../utils/ticketIntake';
 import {
-  addInvestigationNote,
-  assignTicket,
-  changeTicketPriority,
-  changeTicketStatus,
-  closeTicket,
-  escalateTicket,
-  resolveTicket,
-  resumeInvestigation,
-  type Actor,
-} from '../utils/ticketWorkflow';
+  applyTicketAction,
+  InvalidChangeError,
+  isValidRecord,
+  mapTicketActions,
+  prepareTicketSubmission,
+  resolveActor,
+  type TicketAction,
+} from '../utils/ticketAction';
+import { createNewTicket, nextTicketId } from '../utils/ticketIntake';
 
 /**
  * The static recruiter demo's ticket service: the same interface as the HTTP
  * service in src/services/ticketService.ts, backed by an in-memory copy of
  * the synthetic seed dataset instead of the ResolveDesk API.
  *
- * It follows the same rules as the server (server/ticketCommands.ts):
+ * It shares the server's domain behaviour (src/utils/ticketAction.ts); only
+ * the store differs. Like server/ticketCommands.ts:
  * - every operation checks the persona's role with the shared permission
  *   table (src/auth/permissions.ts);
  * - every analyst action goes through applyTicketAction and the shared
@@ -150,14 +143,6 @@ export function createDemoTicketService({ storage = defaultStorage(), now = () =
     return user;
   };
 
-  /** Who the audit history records: the support-team profile, or the administrator account. */
-  const actorFor = (user: AuthUser): Actor => {
-    const profile = user.analystId ? state.analysts.find((a) => a.id === user.analystId) : undefined;
-    if (profile) return profile;
-    if (user.role === 'admin') return { id: user.id, name: user.displayName, role: ADMIN_ACTOR_ROLE };
-    throw new PermissionDeniedError();
-  };
-
   const find = (id: string) => state.tickets.find((t) => t.id === id) ?? null;
   // Callers get copies: nothing outside this service can change the store.
   const copy = structuredClone;
@@ -168,7 +153,7 @@ export function createDemoTicketService({ storage = defaultStorage(), now = () =
       const user = requireUser(permission);
       const ticket = find(ticketId);
       if (!ticket) throw new TicketActionError({ form: `Ticket ${ticketId} was not found.` }, 'not_found');
-      const changed = applyTicketAction(ticket, input, action, { actor: actorFor(user), analysts: state.analysts, now: now() });
+      const changed = applyTicketAction(ticket, input, action, { actor: resolveActor(user, state.analysts), analysts: state.analysts, now: now() });
       state.tickets = state.tickets.map((t) => (t.id === ticketId ? changed : t));
       return copy(changed);
     };
@@ -250,28 +235,16 @@ export function createDemoTicketService({ storage = defaultStorage(), now = () =
 
     async createTicket(draft: unknown): Promise<Ticket> {
       const user = requireUser('ticket:create');
-      const onBehalf = can(user, 'ticket:create_on_behalf');
-      const fields = draft && typeof draft === 'object' && !Array.isArray(draft) ? (draft as Record<string, unknown>) : {};
-      // A requester cannot submit as someone else: name and role come from the account.
-      const submitted = onBehalf ? fields : { ...fields, ...accountRequesterFields(user.displayName, user.jobTitle) };
-      const validated = validateTicketDraft(submitted);
-      if (!validated.ok) throw new TicketValidationError(validated.errors);
+      const { input, onBehalf } = prepareTicketSubmission(user, draft);
 
-      const ticket = createNewTicket(validated.input, nextTicketId(state.tickets.map((t) => t.id)), now());
+      const ticket = createNewTicket(input, nextTicketId(state.tickets.map((t) => t.id)), now());
       if (!isValidRecord(ticket, state.analysts)) throw new InvalidChangeError(ticket.id);
       state.tickets = [...state.tickets, ticket];
       if (!onBehalf) state.owners.set(ticket.id, user.id);
       return copy(ticket);
     },
 
-    assignTicket: perform('ticket:assign', assignTicket),
-    updateTicketStatus: perform('ticket:change_status', changeTicketStatus),
-    updateTicketPriority: perform('ticket:change_priority', changeTicketPriority),
-    addInvestigationNote: perform('ticket:add_note', addInvestigationNote),
-    escalateTicket: perform('ticket:escalate', escalateTicket),
-    resumeInvestigation: perform('ticket:resume', resumeInvestigation),
-    resolveTicket: perform('ticket:resolve', resolveTicket),
-    closeTicket: perform('ticket:close', closeTicket),
+    ...mapTicketActions(perform),
   } satisfies TicketService & Record<string, unknown>;
 
   return service;

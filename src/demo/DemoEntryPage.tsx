@@ -5,7 +5,6 @@ import { DEMO_ACCOUNTS } from '../data/demoAccounts';
 import { homePathFor, ROLE_LABELS, type UserRole } from '../auth/permissions';
 import { rememberSession, safeNextPath } from '../auth/session';
 import { BrandMark } from '../components/layout/BrandLockup';
-import { DemoNotice } from '../components/layout/DemoNotice';
 import { APP_NAME, APP_SUBTITLE, APP_VENDOR, RECRUITER_DEMO_NOTICE, REPOSITORY_URL } from '../config/app';
 import { DEMO_PERSONAS, demoTicketService } from './demoTicketService';
 import { GUIDED_INCIDENT, GUIDED_INCIDENT_START } from './guidedIncident';
@@ -30,21 +29,11 @@ const ROLE_CHOICES: { role: UserRole; description: string; icon: typeof Headset 
 
 const persona = (role: UserRole) => DEMO_ACCOUNTS.find((a) => a.id === DEMO_PERSONAS[role])!;
 
-const FULL_STACK = [
-  'PostgreSQL persistence',
-  'a Fastify API',
-  'authentication',
-  'server-side sessions',
-  'role-based access control (RBAC)',
-  'transactional workflow actions',
-  'concurrency protection',
-];
-
 /**
  * The recruiter demo's entry page, in place of signing in: choose a role and
- * explore the synthetic dataset as that role's persona. Nothing is sent
- * anywhere; the full application's sign-in, sessions and API are in the
- * source repository.
+ * explore the synthetic dataset as that role's persona. This is the one place
+ * the demo explains itself; inside the app a compact banner keeps the
+ * synthetic-data label and the source link.
  */
 export function DemoEntryPage() {
   const navigate = useNavigate();
@@ -80,9 +69,9 @@ export function DemoEntryPage() {
           </div>
 
           <p className="mt-6 max-w-2xl text-[15px] leading-relaxed text-slate-700">
-            A working healthcare support platform developed as part of the ProbeSyQ product ecosystem, currently
-            demonstrated with synthetic healthcare support scenarios: intake, triage, investigation, escalation,
-            root-cause documentation and validated resolution of EHR, LIS and clinical systems issues.
+            A standalone healthcare application-support and issue-resolution platform developed as part of the ProbeSyQ
+            ecosystem: intake, triage, investigation, escalation, root-cause documentation and validated resolution of
+            EHR, LIS and clinical systems issues.
           </p>
 
           <section aria-labelledby="explore-title" className="mt-8">
@@ -127,7 +116,6 @@ export function DemoEntryPage() {
                 );
               })}
             </ul>
-            <p className="mt-3 text-sm text-slate-600">No account is required. All data in this public demo is synthetic.</p>
           </section>
 
           <section aria-labelledby="guided-title" className="mt-6 flex flex-col gap-3 rounded-lg border border-slate-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
@@ -151,14 +139,14 @@ export function DemoEntryPage() {
             </button>
           </section>
 
-          <section aria-labelledby="architecture-title" className="mt-6 rounded-lg border border-slate-200 bg-white p-4 sm:p-5">
-            <h2 id="architecture-title" className="text-sm font-semibold text-slate-900">
-              Full application architecture
+          <section aria-labelledby="about-demo-title" className="mt-6 rounded-lg border border-slate-200 bg-white p-4 sm:p-5">
+            <h2 id="about-demo-title" className="text-sm font-semibold text-slate-900">
+              About this demo
             </h2>
             <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
-              This page is a static build that runs entirely in your browser. The complete implementation includes{' '}
-              {FULL_STACK.slice(0, -1).join(', ')} and {FULL_STACK.at(-1)}. The demo applies the same workflow rules and
-              role permissions to an in-memory copy of the synthetic dataset.
+              {RECRUITER_DEMO_NOTICE.body} The full-stack application, with PostgreSQL persistence, a Fastify API,
+              server-side sessions and role-based access control, is in the source repository; this demo applies the
+              same workflow rules and role permissions.
             </p>
             <a
               href={REPOSITORY_URL}
@@ -166,15 +154,11 @@ export function DemoEntryPage() {
               rel="noopener noreferrer"
               className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-blue-700 hover:text-blue-800 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
             >
-              View full-stack source on GitHub
+              View full source on GitHub
               <ExternalLink className="size-3.5" aria-hidden="true" />
               <span className="sr-only">(opens in a new tab)</span>
             </a>
           </section>
-
-          <div className="mt-6">
-            <DemoNotice />
-          </div>
         </div>
       </main>
     </div>

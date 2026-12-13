@@ -43,8 +43,9 @@ function GuidedStopPanel({ pathname }: { pathname: string }) {
 }
 
 /**
- * The recruiter demo's banner above every page: what this build is, the
- * guided incident, Reset Demo, and the link to the full-stack source.
+ * The recruiter demo's compact banner above every page: the persistent
+ * synthetic-data label, the guided incident, Reset Demo and the source link.
+ * The entry page explains the demo once; Switch role is in the top bar.
  */
 export function DemoBanner({ user }: { user: AuthUser }) {
   const { pathname } = useLocation();
@@ -71,7 +72,6 @@ export function DemoBanner({ user }: { user: AuthUser }) {
         <span className="inline-flex shrink-0 items-center rounded-full bg-white px-2.5 py-0.5 text-xs font-semibold text-blue-800 ring-1 ring-blue-600/20 ring-inset">
           {RECRUITER_DEMO_NOTICE.title}
         </span>
-        <p className="min-w-0 text-slate-700">Demo-session changes reset when the page is refreshed.</p>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 sm:ml-auto">
           {supportTeam && !onGuidedStop && (
             <Link to={GUIDED_INCIDENT_START} className={linkClass}>
@@ -84,7 +84,7 @@ export function DemoBanner({ user }: { user: AuthUser }) {
             Reset Demo
           </button>
           <a href={REPOSITORY_URL} target="_blank" rel="noopener noreferrer" className={linkClass}>
-            View Full Source on GitHub
+            View Source
             <ExternalLink className="size-3.5" aria-hidden="true" />
             <span className="sr-only">(opens in a new tab)</span>
           </a>

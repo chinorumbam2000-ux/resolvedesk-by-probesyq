@@ -88,14 +88,17 @@ export function TopBar({ user, onOpenNavigation, navigationOpen }: TopBarProps) 
       <p className="hidden truncate text-sm font-medium text-slate-600 lg:block">{APP_SUBTITLE}</p>
 
       <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
-        <span
-          className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-800 ring-1 ring-amber-600/20 ring-inset"
-          title="Synthetic data only. No PHI."
-        >
-          <span className="size-1.5 rounded-full bg-amber-500" aria-hidden="true" />
-          <span className="hidden sm:inline">Demo environment</span>
-          <span className="sm:hidden">Demo</span>
-        </span>
+        {/* The recruiter demo's banner carries its synthetic-data label instead. */}
+        {!IS_DEMO && (
+          <span
+            className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-800 ring-1 ring-amber-600/20 ring-inset"
+            title="Synthetic data only. No PHI."
+          >
+            <span className="size-1.5 rounded-full bg-amber-500" aria-hidden="true" />
+            <span className="hidden sm:inline">Demo environment</span>
+            <span className="sm:hidden">Demo</span>
+          </span>
+        )}
 
         <div className="flex items-center gap-2 border-l border-slate-200 pl-2 sm:gap-3 sm:pl-3" data-testid="current-user">
           <span

@@ -20,21 +20,21 @@ export const GUIDED_INCIDENT = {
   stops: [
     {
       ticketId: 'INC-1001',
-      label: 'Lab result not appearing in the EHR',
+      label: 'Investigation to validated closure',
       focus:
-        'Read the investigation notes in order: the result is confirmed final in the LIS, the outbound HL7 ORU result message is found failed in the interface queue, the provider cross-reference is corrected and the messages resubmitted. Then see the root cause, corrective action and validation recorded before the ticket was resolved and closed.',
+        'Follow the investigation notes from the LIS to the interface queue, then the root cause, corrective action and validation recorded before resolution and closure.',
     },
     {
       ticketId: 'INC-1005',
       label: 'Escalation and resumed investigation',
       focus:
-        'A related result-delivery outage: see the priority raised to Critical, the escalation to the Infrastructure Team with its reference, the investigation resumed when that team restored service, and validation before resolution.',
+        'See the priority raised to Critical, the escalation to the Infrastructure Team, and the investigation resumed once service was restored.',
     },
     {
       ticketId: 'INC-1008',
-      label: 'Finish an escalated incident yourself',
+      label: 'Finish an escalated incident',
       focus:
-        'This pathology report ticket is waiting on the Interface Team. Use Resume investigation, Add note to record the corrective action, then Resolve ticket with the root cause and validation, and Close ticket. Your changes last until the page is refreshed.',
+        'This ticket is waiting on the Interface Team. Resume the investigation, add a note, resolve it with root cause and validation, then close it.',
     },
   ] satisfies GuidedStop[],
 } as const;

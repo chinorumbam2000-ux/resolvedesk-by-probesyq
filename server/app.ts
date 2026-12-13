@@ -9,7 +9,7 @@ import Fastify, {
 import { existsSync } from 'node:fs';
 import { basename, join, sep } from 'node:path';
 import { AUTH_MESSAGES, can, type AuthUser, type Permission } from '../src/auth/permissions';
-import { API_ROUTES, type ApiErrorBody, type SignInRequest, type TicketMutationEndpoint } from '../src/services/apiContract';
+import { API_ROUTES, SIGN_IN_LIMITS, type ApiErrorBody, type SignInRequest, type TicketMutationEndpoint } from '../src/services/apiContract';
 import {
   AuthenticationRequiredError,
   PermissionDeniedError,
@@ -20,6 +20,7 @@ import {
 import type { AuthService } from './auth/authService';
 import { PASSWORD_MAX_LENGTH } from './auth/passwords';
 import { isDatabaseUnavailable, type Db } from './db/pool';
+import { TICKET_ACTIONS, type TicketActionName } from '../src/utils/ticketAction';
 import type { TicketCommands } from './ticketCommands';
 
 declare module 'fastify' {
@@ -113,21 +114,25 @@ const signInBody = {
   required: ['email', 'password'],
   additionalProperties: false,
   properties: {
-    email: { type: 'string', maxLength: 254 },
+    email: { type: 'string', maxLength: SIGN_IN_LIMITS.email },
     password: { type: 'string', maxLength: PASSWORD_MAX_LENGTH },
   },
 } as const;
 
-/** Each workflow endpoint, the command that performs it, and the permission it needs. */
-const MUTATIONS: Record<TicketMutationEndpoint, { command: keyof TicketCommands; permission: Permission }> = {
-  assignment: { command: 'assignTicket', permission: 'ticket:assign' },
-  status: { command: 'updateTicketStatus', permission: 'ticket:change_status' },
-  priority: { command: 'updateTicketPriority', permission: 'ticket:change_priority' },
-  notes: { command: 'addInvestigationNote', permission: 'ticket:add_note' },
-  escalations: { command: 'escalateTicket', permission: 'ticket:escalate' },
-  resume: { command: 'resumeInvestigation', permission: 'ticket:resume' },
-  resolution: { command: 'resolveTicket', permission: 'ticket:resolve' },
-  closure: { command: 'closeTicket', permission: 'ticket:close' },
+/**
+ * Each workflow endpoint and the analyst action it performs. The permission
+ * each action needs comes from its one definition (TICKET_ACTIONS); the route
+ * checks it before reading the request, and the command checks it again.
+ */
+const MUTATIONS: Record<TicketMutationEndpoint, TicketActionName> = {
+  assignment: 'assignTicket',
+  status: 'updateTicketStatus',
+  priority: 'updateTicketPriority',
+  notes: 'addInvestigationNote',
+  escalations: 'escalateTicket',
+  resume: 'resumeInvestigation',
+  resolution: 'resolveTicket',
+  closure: 'closeTicket',
 };
 
 const ACTION_STATUS = { rejected: 422, stale: 409, not_found: 404 } as const;
@@ -402,17 +407,11 @@ export function buildApp({
     return reply.code(201).send({ ticket });
   });
 
-  for (const [endpoint, { command, permission }] of Object.entries(MUTATIONS) as [
-    TicketMutationEndpoint,
-    (typeof MUTATIONS)[TicketMutationEndpoint],
-  ][]) {
+  for (const [endpoint, command] of Object.entries(MUTATIONS) as [TicketMutationEndpoint, TicketActionName][]) {
     app.post<{ Params: { ticketId: string } }>(
       `${API_ROUTES.tickets}/:ticketId/${endpoint}`,
-      { onRequest: authenticate(permission), schema: { params: ticketParams, body: formBody } },
-      async (request) => {
-        const run = commands[command] as (user: AuthUser, ticketId: string, input: unknown) => Promise<unknown>;
-        return { ticket: await run(userOf(request), request.params.ticketId, request.body) };
-      },
+      { onRequest: authenticate(TICKET_ACTIONS[command].permission), schema: { params: ticketParams, body: formBody } },
+      async (request) => ({ ticket: await commands[command](userOf(request), request.params.ticketId, request.body) }),
     );
   }
 

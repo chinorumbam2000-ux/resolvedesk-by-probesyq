@@ -89,56 +89,39 @@ The workflow is defined once, as pure TypeScript functions in `src/utils/`:
 
 - `ticketIntake.ts`: what a valid new ticket looks like, including the patient-identifier safeguard;
 - `ticketWorkflow.ts`: the status lifecycle, which actions a ticket allows, and how each action changes it;
-- `ticketAction.ts`: applying an action to a ticket's current state, with the stale-form check and the
-  validity checks on the result (run by the API in its transaction, and by the recruiter demo's store);
+- `ticketAction.ts`: the ticket commands' shared domain behaviour: the one table of analyst actions with
+  the workflow rule and permission each needs (`TICKET_ACTIONS`), who the history records as acting
+  (`resolveActor`), how a submitted Create Ticket draft is prepared (`prepareTicketSubmission`), and applying
+  an action to a ticket's current state with the stale-form check and the validity checks on the result;
 - `ticketSchema.ts`: consistency rules every stored ticket must satisfy.
 
 The browser uses these functions to show errors as the user types. The API runs the same functions on every
 request against the ticket as it is in the database, and never trusts what the browser says the ticket
-looks like. See [support-workflow.md](support-workflow.md) for the rules themselves.
+looks like. The server commands (`server/ticketCommands.ts`) and the recruiter demo's store share this domain
+behaviour; only persistence differs (a database transaction versus an in-memory copy). See
+[support-workflow.md](support-workflow.md) for the rules themselves.
 
 ## Recruiter demo build
 
 A separate static build (`npm run build:demo`) replaces the HTTP ticket service with an in-memory store of the
 synthetic seed data, so the same pages run on GitHub Pages without the API or database. It reuses the shared
-workflow, intake and permission rules above. See [recruiter-demo.md](recruiter-demo.md).
+domain behaviour above. See [recruiter-demo.md](recruiter-demo.md).
 
-## Authentication and sessions
+## Authentication and authorization in the request flow
 
-- Users sign in with email and password. Passwords are stored only as scrypt hashes.
-- A successful sign-in creates a server-side session: a random 256-bit token is sent to the browser in an
-  HttpOnly cookie, and the database stores only a SHA-256 hash of it. A stolen copy of the `sessions` table
-  therefore cannot be used to sign in.
-- Each request looks the session up, checks its idle and absolute expiry, extends the idle window, and loads
-  the user, all in one query.
-- Signing out deletes the session row.
+Every API request passes the same checks, in order, before any ticket data is read or changed:
 
-Details are in [security.md](security.md).
+```text
+session cookie → server-side session (401 if none) → route permission (403) → command permission → workflow rule → one transaction
+```
 
-## Role-based access control
+Roles and permissions are defined once, in `src/auth/permissions.ts`, and shared by the server and the browser.
+The permission each workflow endpoint needs comes from `TICKET_ACTIONS`, so the route check and the command
+check cannot drift apart. The browser uses the same table only to decide what to show. Requesters get a
+separate projection of their own tickets (`src/utils/requesterView.ts`).
 
-Roles and permissions are defined once in `src/auth/permissions.ts`, shared by the server and the browser:
-
-| Permission | Requester | Application Analyst | Support Administrator |
-| --- | :---: | :---: | :---: |
-| Create a ticket (as themself) | ✓ | ✓ | ✓ |
-| Create a ticket for someone else | | ✓ | ✓ |
-| View their own tickets (requester view) | ✓ | | |
-| View every ticket and the queue | | ✓ | ✓ |
-| Assign, change status or priority, add notes, escalate, resume, resolve, close | | ✓ | ✓ |
-| View user accounts (read-only) | | | ✓ |
-
-Enforcement happens on the server, in two layers:
-
-1. every route declares the permission it needs, and a request hook checks the session and permission before
-   the request body is even parsed (401 or 403 otherwise);
-2. every ticket command checks the permission again, so a new route cannot accidentally skip it.
-
-The browser uses the same table only to decide what to show. Hiding a button is never the control.
-
-Requesters get a separate projection of their own tickets (`src/utils/requesterView.ts`) that leaves out
-internal notes, escalation details and analysts' reasons. A requester's name and role on a new ticket come
-from their account, whatever the request body says.
+Sessions, cookies, password hashing, the role/permission table and the other controls are described in
+[security.md](security.md).
 
 ## Transactions
 

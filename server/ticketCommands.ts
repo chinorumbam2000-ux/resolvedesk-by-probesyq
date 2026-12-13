@@ -1,20 +1,17 @@
 import { can, type AuthUser, type Permission } from '../src/auth/permissions';
-import { PermissionDeniedError, TicketActionError, TicketValidationError } from '../src/services/ticketErrors';
+import { PermissionDeniedError, TicketActionError } from '../src/services/ticketErrors';
 import type { Analyst, Ticket } from '../src/types/ticket';
 import { toRequesterTicket, type RequesterTicket } from '../src/utils/requesterView';
-import { ADMIN_ACTOR_ROLE, applyTicketAction, InvalidChangeError, isValidRecord, type TicketAction } from '../src/utils/ticketAction';
-import { accountRequesterFields, createNewTicket, validateTicketDraft } from '../src/utils/ticketIntake';
 import {
-  addInvestigationNote,
-  assignTicket,
-  changeTicketPriority,
-  changeTicketStatus,
-  closeTicket,
-  escalateTicket,
-  resolveTicket,
-  resumeInvestigation,
-  type Actor,
-} from '../src/utils/ticketWorkflow';
+  applyTicketAction,
+  InvalidChangeError,
+  isValidRecord,
+  mapTicketActions,
+  prepareTicketSubmission,
+  resolveActor,
+  type TicketAction,
+} from '../src/utils/ticketAction';
+import { createNewTicket } from '../src/utils/ticketIntake';
 import { isConcurrencyConflict, withTransaction, type Db, type Queryable } from './db/pool';
 import * as repo from './db/ticketRepository';
 
@@ -39,14 +36,7 @@ import * as repo from './db/ticketRepository';
 
 export const STALE_SAVE_MESSAGE =
   'This ticket changed while your change was being saved. Review the latest activity, then submit again.';
-export { InvalidChangeError, MISSING_BASIS_MESSAGE } from '../src/utils/ticketAction';
-
-export class ConfigurationError extends Error {
-  constructor(message: string) {
-    super(message);
-    this.name = 'ConfigurationError';
-  }
-}
+export { ConfigurationError, InvalidChangeError, MISSING_BASIS_MESSAGE } from '../src/utils/ticketAction';
 
 export interface TicketCommandOptions {
   db: Db;
@@ -62,17 +52,6 @@ export function assertCan(user: AuthUser | null | undefined, permission: Permiss
 }
 
 export function createTicketCommands({ db, now = () => new Date(), log = console, afterWrite }: TicketCommandOptions) {
-  /** Who the audit history records for this user: their support-team profile, or the administrator account itself. */
-  const resolveActor = (user: AuthUser, analysts: readonly Analyst[]): Actor => {
-    if (user.analystId) {
-      const profile = analysts.find((a) => a.id === user.analystId);
-      if (!profile) throw new ConfigurationError(`The support-team profile ${user.analystId} for account ${user.id} does not exist.`);
-      return profile;
-    }
-    if (user.role === 'admin') return { id: user.id, name: user.displayName, role: ADMIN_ACTOR_ROLE };
-    throw new PermissionDeniedError();
-  };
-
   const onInvalid = (id: string) => log.warn(`ResolveDesk: stored ticket ${id} failed validation and was left out.`);
 
   const perform = (permission: Permission, action: TicketAction) => async (user: AuthUser, ticketId: string, input: unknown): Promise<Ticket> => {
@@ -148,16 +127,11 @@ export function createTicketCommands({ db, now = () => new Date(), log = console
      */
     async createTicket(user: AuthUser, draft: unknown): Promise<Ticket> {
       assertCan(user, 'ticket:create');
-      const onBehalf = can(user, 'ticket:create_on_behalf');
-      const fields = draft && typeof draft === 'object' && !Array.isArray(draft) ? (draft as Record<string, unknown>) : {};
-      // A requester cannot submit as someone else: name and role come from the account.
-      const submitted = onBehalf ? fields : { ...fields, ...accountRequesterFields(user.displayName, user.jobTitle) };
-      const validated = validateTicketDraft(submitted);
-      if (!validated.ok) throw new TicketValidationError(validated.errors);
+      const { input, onBehalf } = prepareTicketSubmission(user, draft);
 
       return withTransaction(db, async (client) => {
         const analysts = await repo.listAnalysts(client);
-        const ticket = createNewTicket(validated.input, await repo.nextTicketNumber(client), now());
+        const ticket = createNewTicket(input, await repo.nextTicketNumber(client), now());
         if (!isValidRecord(ticket, analysts)) throw new InvalidChangeError(ticket.id);
         await repo.insertTickets(client, [ticket], analysts, {
           requesterUserId: () => (onBehalf ? null : user.id),
@@ -168,22 +142,8 @@ export function createTicketCommands({ db, now = () => new Date(), log = console
       });
     },
 
-    /** Input: `{ analystId, reason?, basedOn }`. */
-    assignTicket: perform('ticket:assign', assignTicket),
-    /** Input: `{ status, reason, basedOn }`. */
-    updateTicketStatus: perform('ticket:change_status', changeTicketStatus),
-    /** Input: `{ priority, reason, basedOn }`. */
-    updateTicketPriority: perform('ticket:change_priority', changeTicketPriority),
-    /** Input: `{ title, details, basedOn }`. */
-    addInvestigationNote: perform('ticket:add_note', addInvestigationNote),
-    /** Input: `{ destination, reason, notes, reference?, basedOn }`. Atomic: record, event and status change together. */
-    escalateTicket: perform('ticket:escalate', escalateTicket),
-    /** Input: `{ escalationId, reason, basedOn }`. */
-    resumeInvestigation: perform('ticket:resume', resumeInvestigation),
-    /** Input: `{ rootCause, resolutionSummary, validationPerformed, basedOn }`. Atomic. */
-    resolveTicket: perform('ticket:resolve', resolveTicket),
-    /** Input: `{ closureNote, basedOn }`. Atomic. */
-    closeTicket: perform('ticket:close', closeTicket),
+    /** The analyst actions (src/utils/ticketAction.ts TICKET_ACTIONS), each in its own transaction. */
+    ...mapTicketActions(perform),
   };
 }
 

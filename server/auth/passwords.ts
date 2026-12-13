@@ -1,4 +1,5 @@
 import { randomBytes, scrypt as scryptCallback, timingSafeEqual, type ScryptOptions } from 'node:crypto';
+import { SIGN_IN_LIMITS } from '../../src/services/apiContract';
 
 /**
  * Password hashing with scrypt (memory-hard; built into Node.js, so no extra
@@ -23,7 +24,7 @@ export const DEFAULT_SCRYPT_PARAMS: ScryptParams = { N: 2 ** 15, r: 8, p: 3 };
 
 /** Minimum and maximum password lengths accepted for demo accounts. */
 export const PASSWORD_MIN_LENGTH = 12;
-export const PASSWORD_MAX_LENGTH = 256;
+export const PASSWORD_MAX_LENGTH = SIGN_IN_LIMITS.password;
 
 const KEY_LENGTH = 32;
 const SALT_LENGTH = 16;

@@ -8,6 +8,7 @@ import { controlClass } from '../components/form/controlClass';
 import { BrandMark } from '../components/layout/BrandLockup';
 import { DemoNotice } from '../components/layout/DemoNotice';
 import { APP_NAME, APP_SUBTITLE, APP_VENDOR } from '../config/app';
+import { SIGN_IN_LIMITS } from '../services/apiContract';
 import { ticketService } from '../services/ticketService';
 
 const REASONS: Record<string, string> = {
@@ -125,7 +126,7 @@ export function SignInPage() {
                   autoComplete="username"
                   autoCapitalize="none"
                   spellCheck={false}
-                  maxLength={254}
+                  maxLength={SIGN_IN_LIMITS.email}
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
                   aria-invalid={errors.email ? true : undefined}
@@ -145,7 +146,7 @@ export function SignInPage() {
                   name="password"
                   type="password"
                   autoComplete="current-password"
-                  maxLength={256}
+                  maxLength={SIGN_IN_LIMITS.password}
                   value={password}
                   onChange={(event) => setPassword(event.target.value)}
                   aria-invalid={errors.password ? true : undefined}

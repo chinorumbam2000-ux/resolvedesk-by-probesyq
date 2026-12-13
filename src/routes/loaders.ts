@@ -4,6 +4,7 @@ import { loadSession, notifySessionEnded, requireUser, safeNextPath, withSession
 import { NOT_SAVED_MESSAGE } from '../services/ticketErrors';
 import { AuthenticationRequiredError, PermissionDeniedError, TicketActionError, ticketService } from '../services/ticketService';
 import type { Analyst, Ticket } from '../types/ticket';
+import { resolveActor } from '../utils/ticketAction';
 import { countActiveByAnalyst } from '../utils/ticketMetrics';
 import type { RequesterTicket } from '../utils/requesterView';
 import type { ActionErrors, Actor } from '../utils/ticketWorkflow';
@@ -101,11 +102,6 @@ export function shouldRevalidateTicketQueue({
   return false;
 }
 
-/** Who the support workspace shows as acting: the user's support-team profile, or the administrator account. */
-export function actorFor(user: AuthUser, analysts: readonly Analyst[]): Actor {
-  return analysts.find((a) => a.id === user.analystId) ?? { id: user.id, name: user.displayName, role: user.jobTitle };
-}
-
 export type TicketDetailData =
   | {
       view: 'support';
@@ -137,7 +133,7 @@ export async function ticketDetailLoader({ params, request }: LoaderFunctionArgs
       ticketService.listAnalysts({ signal }),
       ticketService.listTickets({ signal }),
     ]);
-    return { view: 'support', ticket, analysts, ticketId, user, actor: actorFor(user, analysts), workload: countActiveByAnalyst(tickets) };
+    return { view: 'support', ticket, analysts, ticketId, user, actor: resolveActor(user, analysts), workload: countActiveByAnalyst(tickets) };
   });
 }
 

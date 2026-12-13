@@ -23,7 +23,7 @@ npm run dev:api             # API on http://127.0.0.1:3001 (restarts on code cha
 npm run dev                 # app on http://localhost:5173 (proxies /api to the API)
 ```
 
-Open http://localhost:5173 and sign in with a demo account (listed in the [README](../README.md#demo-accounts))
+Open http://localhost:5173 and sign in with a demo account (listed in the [README](../README.md#getting-started))
 using the password you set in `DEMO_USER_PASSWORD`.
 
 ## Environment variables
