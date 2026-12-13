@@ -13,11 +13,11 @@ describe('toRequesterTicket', () => {
       id: 'INC-1021',
       title: source.title,
       description: source.description,
-      requester: 'Jasmine Patel',
+      requester: 'Susan Garande',
       status: source.status,
       priority: source.priority,
       impact: source.impact,
-      assignedAnalyst: { name: 'Priya Raman', role: 'Interface Analyst' },
+      assignedAnalyst: { name: 'Farai Chikowore', role: 'Interface Analyst' },
     });
   });
 

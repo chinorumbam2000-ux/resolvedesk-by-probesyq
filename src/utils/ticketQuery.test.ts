@@ -80,7 +80,7 @@ describe('search', () => {
     ['department', 'health information', (r: Ticket[]) => expect(r).toHaveLength(2)],
     ['module', 'EMPI', (r: Ticket[]) => expect(ids(r)).toEqual(['INC-1004'])],
     ['category', 'enhancement', (r: Ticket[]) => expect(ids(r).sort()).toEqual(['INC-1010', 'INC-1020'])],
-    ['assigned analyst', 'priya', (r: Ticket[]) => expect(r.every((t) => t.assignedAnalystId === 'AN-103')).toBe(true)],
+    ['assigned analyst', 'farai', (r: Ticket[]) => expect(r.every((t) => t.assignedAnalystId === 'AN-103')).toBe(true)],
   ])('matches %s case-insensitively', (_, term, check) => check(run(`search=${encodeURIComponent(term)}`)));
 
   it('requires every word to match', () => {

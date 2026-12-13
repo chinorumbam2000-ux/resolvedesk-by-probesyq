@@ -175,19 +175,19 @@ describe('assignTicket', () => {
       id: 'INC-1019-E02',
       timestamp: NOW_ISO,
       type: 'assigned',
-      actor: 'Grace Lindqvist',
-      message: 'Assigned to Maya Okafor (LIS Analyst)',
-      change: { from: null, to: 'Maya Okafor' },
+      actor: 'Tadiwa Chimukoko',
+      message: 'Assigned to Rutendo Moyo (LIS Analyst)',
+      change: { from: null, to: 'Rutendo Moyo' },
     });
     expect(JSON.stringify(NEW)).toBe(before); // the input is never mutated
   });
 
   it('reassigns, keeping the previous assignment in the history', () => {
-    const ticket = ok(assignTicket(IN_PROGRESS, { analystId: 'AN-106', reason: 'Covering while Daniel is on leave.' }, ctx));
+    const ticket = ok(assignTicket(IN_PROGRESS, { analystId: 'AN-106', reason: 'Covering while Tendai is on leave.' }, ctx));
     const previous = analysts.find((a) => a.id === IN_PROGRESS.assignedAnalystId)!.name;
     expect(ticket.activityTimeline.at(-1)).toMatchObject({
-      message: `Reassigned from ${previous} to Marcus Bell (EHR Analyst) — Covering while Daniel is on leave.`,
-      change: { from: previous, to: 'Marcus Bell' },
+      message: `Reassigned from ${previous} to Simbarashe Dube (EHR Analyst) — Covering while Tendai is on leave.`,
+      change: { from: previous, to: 'Simbarashe Dube' },
     });
     expect(ticket.activityTimeline.slice(0, -1)).toEqual(IN_PROGRESS.activityTimeline);
   });
@@ -223,7 +223,7 @@ describe('changeTicketStatus', () => {
     expect(updated.status).toBe(to);
     expect(updated.activityTimeline.at(-1)).toMatchObject({
       type: 'status_changed',
-      actor: 'Grace Lindqvist',
+      actor: 'Tadiwa Chimukoko',
       timestamp: NOW_ISO,
       message: `Status changed from ${from} to ${to} — ${REASON}`,
       change: { from, to },
@@ -285,7 +285,7 @@ describe('changeTicketPriority', () => {
       type: 'priority_changed',
       change: { from, to },
       message: `Priority changed from ${from} to ${to} — Impact confirmed across the department.`,
-      actor: 'Grace Lindqvist',
+      actor: 'Tadiwa Chimukoko',
     });
   });
 
@@ -314,13 +314,13 @@ describe('addInvestigationNote', () => {
     expect(note).toEqual({
       id: `INC-1013-N0${IN_PROGRESS.troubleshootingNotes.length + 1}`,
       createdAt: NOW_ISO,
-      author: 'Grace Lindqvist',
+      author: 'Tadiwa Chimukoko',
       title: NOTE.title,
       detail: NOTE.details,
     });
     expect(ticket.activityTimeline.at(-1)).toMatchObject({
       type: 'note_added',
-      actor: 'Grace Lindqvist',
+      actor: 'Tadiwa Chimukoko',
       message: 'Troubleshooting note added: Interface queue reviewed',
     });
     expect(ticket.updatedAt).toBe(NOW_ISO);
@@ -414,7 +414,7 @@ describe('escalateTicket', () => {
         reason: ESCALATION.reason,
         notes: ESCALATION.notes,
         escalatedAt: NOW_ISO,
-        escalatedBy: 'Grace Lindqvist',
+        escalatedBy: 'Tadiwa Chimukoko',
         externalReference: 'CHG-40021',
       },
     ]);
@@ -423,7 +423,7 @@ describe('escalateTicket', () => {
         id: `${original.id}-E${String(n + 1).padStart(2, '0')}`,
         timestamp: NOW_ISO,
         type: 'escalated',
-        actor: 'Grace Lindqvist',
+        actor: 'Tadiwa Chimukoko',
         message: `Escalated to Interface Team (reference CHG-40021) — ${ESCALATION.reason}`,
         change: null,
       },
@@ -431,7 +431,7 @@ describe('escalateTicket', () => {
         id: `${original.id}-E${String(n + 2).padStart(2, '0')}`,
         timestamp: NOW_ISO,
         type: 'status_changed',
-        actor: 'Grace Lindqvist',
+        actor: 'Tadiwa Chimukoko',
         message: `Status changed from ${from} to Escalated`,
         change: { from, to: 'Escalated' },
       },
@@ -534,7 +534,7 @@ describe('resumeInvestigation', () => {
       id: `INC-1011-E${String(ESCALATED.activityTimeline.length + 1).padStart(2, '0')}`,
       timestamp: NOW_ISO,
       type: 'status_changed',
-      actor: 'Grace Lindqvist',
+      actor: 'Tadiwa Chimukoko',
       message: `Status changed from Escalated to In Progress after the Vendor Support escalation — ${RESUME_REASON}`,
       change: { from: 'Escalated', to: 'In Progress' },
     });
@@ -669,7 +669,7 @@ describe('resolveTicket', () => {
       resolutionSummary: RESOLUTION.resolutionSummary,
       validationPerformed: RESOLUTION.validationPerformed,
       resolvedAt: NOW_ISO,
-      resolvedBy: 'Grace Lindqvist',
+      resolvedBy: 'Tadiwa Chimukoko',
       updatedAt: NOW_ISO,
       assignedAnalystId: IN_PROGRESS.assignedAnalystId,
       closedAt: null,
@@ -677,14 +677,14 @@ describe('resolveTicket', () => {
       closureNote: null,
     });
     expect(ticket.activityTimeline.slice(n)).toEqual([
-      { id: id(1), timestamp: NOW_ISO, type: 'validation_completed', actor: 'Grace Lindqvist', message: 'Validation completed and documented', change: null },
-      { id: id(2), timestamp: NOW_ISO, type: 'resolution_added', actor: 'Grace Lindqvist', message: 'Root cause and resolution summary documented', change: null },
+      { id: id(1), timestamp: NOW_ISO, type: 'validation_completed', actor: 'Tadiwa Chimukoko', message: 'Validation completed and documented', change: null },
+      { id: id(2), timestamp: NOW_ISO, type: 'resolution_added', actor: 'Tadiwa Chimukoko', message: 'Root cause and resolution summary documented', change: null },
       {
         id: id(3),
         timestamp: NOW_ISO,
         type: 'resolved',
-        actor: 'Grace Lindqvist',
-        message: `Ticket resolved by Grace Lindqvist (assigned analyst: ${owner(IN_PROGRESS)})`,
+        actor: 'Tadiwa Chimukoko',
+        message: `Ticket resolved by Tadiwa Chimukoko (assigned analyst: ${owner(IN_PROGRESS)})`,
         change: { from: 'In Progress', to: 'Resolved' },
       },
     ]);
@@ -694,7 +694,7 @@ describe('resolveTicket', () => {
 
   it('names only the resolver when the assigned analyst resolves', () => {
     const own = ok(assignTicket(IN_PROGRESS, { analystId: 'AN-105' }, ctx));
-    expect(ok(resolveTicket(own, resolution(own), ctx)).activityTimeline.at(-1)!.message).toBe('Ticket resolved by Grace Lindqvist');
+    expect(ok(resolveTicket(own, resolution(own), ctx)).activityTimeline.at(-1)!.message).toBe('Ticket resolved by Tadiwa Chimukoko');
   });
 
   it.each([
@@ -787,7 +787,7 @@ describe('closeTicket', () => {
     expect(closed).toMatchObject({
       status: 'Closed',
       closedAt: '2026-12-06T15:00:00.000Z',
-      closedBy: 'Grace Lindqvist',
+      closedBy: 'Tadiwa Chimukoko',
       closureNote: CLOSURE,
       updatedAt: '2026-12-06T15:00:00.000Z',
       resolvedAt: NOW_ISO,
@@ -797,8 +797,8 @@ describe('closeTicket', () => {
     });
     expect(closed.activityTimeline.at(-1)).toMatchObject({
       type: 'closed',
-      actor: 'Grace Lindqvist',
-      message: `Ticket closed by Grace Lindqvist — ${CLOSURE}`,
+      actor: 'Tadiwa Chimukoko',
+      message: `Ticket closed by Tadiwa Chimukoko — ${CLOSURE}`,
       change: { from: 'Resolved', to: 'Closed' },
     });
     expect(closed.activityTimeline.slice(0, -1)).toEqual(resolved.activityTimeline);

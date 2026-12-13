@@ -17,8 +17,8 @@ const REASONS: Record<string, string> = {
 
 /** Synthetic demo sign-in names (the password is chosen during local setup; see the README). */
 const DEMO_ACCOUNTS = [
-  { role: 'Application Analyst', email: 'grace.lindqvist@resolvedesk.example' },
-  { role: 'Requester', email: 'jordan.lee@resolvedesk.example' },
+  { role: 'Application Analyst', email: 'tadiwa.chimukoko@resolvedesk.example' },
+  { role: 'Requester', email: 'tatenda.mhlanga@resolvedesk.example' },
   { role: 'Support Administrator', email: 'admin@resolvedesk.example' },
 ];
 

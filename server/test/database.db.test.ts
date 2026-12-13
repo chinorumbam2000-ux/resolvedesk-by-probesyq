@@ -80,18 +80,18 @@ describe('upgrading a database created before sign-in existed (migration 0002)',
       await copyFile(join(MIGRATIONS_DIR, '0001_initial_schema.sql'), join(dir, '0001_initial_schema.sql'));
       expect((await migrate(scratch, { dir })).applied).toEqual(['0001_initial_schema']);
       await scratch.query(`
-        INSERT INTO analysts (id, name, role) VALUES ('AN-105', 'Grace Lindqvist', 'Senior Application Analyst');
+        INSERT INTO analysts (id, name, role) VALUES ('AN-105', 'Tadiwa Chimukoko', 'Senior Application Analyst');
         INSERT INTO tickets (id, title, description, requester, requester_role, department, application, module, category,
                              priority, status, impact_scope, patient_care_impact, impact_description, workaround,
                              assigned_analyst_id, created_at, updated_at)
-        VALUES ('INC-1001', 'Synthetic title', 'Synthetic description', 'Jordan Ellis', 'ED Charge Nurse', 'Emergency Department',
+        VALUES ('INC-1001', 'Synthetic title', 'Synthetic description', 'Rumbidzai Chirenje', 'ED Charge Nurse', 'Emergency Department',
                 'EHR', NULL, 'EHR Application', 'High', 'Open', 'Single User', false, 'Synthetic impact', NULL, 'AN-105',
                 '2026-12-01T10:00:00Z', '2026-12-01T10:05:00Z');
         INSERT INTO activity_events (id, ticket_id, position, occurred_at, type, actor, actor_analyst_id, message, change_from, change_to)
-        VALUES ('INC-1001-E01', 'INC-1001', 1, '2026-12-01T10:00:00Z', 'created', 'Jordan Ellis', NULL, 'Ticket submitted', NULL, 'New'),
-               ('INC-1001-E02', 'INC-1001', 2, '2026-12-01T10:05:00Z', 'assigned', 'Grace Lindqvist', 'AN-105', 'Assigned', NULL, 'Grace Lindqvist');
+        VALUES ('INC-1001-E01', 'INC-1001', 1, '2026-12-01T10:00:00Z', 'created', 'Rumbidzai Chirenje', NULL, 'Ticket submitted', NULL, 'New'),
+               ('INC-1001-E02', 'INC-1001', 2, '2026-12-01T10:05:00Z', 'assigned', 'Tadiwa Chimukoko', 'AN-105', 'Assigned', NULL, 'Tadiwa Chimukoko');
         INSERT INTO investigation_notes (id, ticket_id, position, created_at, author, author_analyst_id, title, detail)
-        VALUES ('INC-1001-N01', 'INC-1001', 1, '2026-12-01T10:05:00Z', 'Grace Lindqvist', 'AN-105', 'Note', 'Synthetic note');`);
+        VALUES ('INC-1001-N01', 'INC-1001', 1, '2026-12-01T10:05:00Z', 'Tadiwa Chimukoko', 'AN-105', 'Note', 'Synthetic note');`);
       const snapshot = () =>
         scratch.query(`SELECT (SELECT json_agg(t) FROM (SELECT id, title, status, version, updated_at FROM tickets) t) AS tickets,
                               (SELECT json_agg(e ORDER BY e.id) FROM (SELECT id, actor, message FROM activity_events) e) AS events,

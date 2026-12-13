@@ -38,7 +38,7 @@ describe('reads', () => {
           ? Response.json({ ticket })
           : url.endsWith('/analysts')
             ? Response.json({ analysts: [] })
-            : Response.json({ user: { id: 'USR-105', displayName: 'Grace Lindqvist', role: 'analyst' } }),
+            : Response.json({ user: { id: 'USR-105', displayName: 'Tadiwa Chimukoko', role: 'analyst' } }),
     );
     expect(await service.listTickets()).toEqual([ticket]);
     expect(await service.getTicketById('INC-1013')).toEqual(ticket);
@@ -153,13 +153,13 @@ describe('analyst actions', () => {
 });
 
 describe('sessions', () => {
-  const user = { id: 'USR-301', email: 'jordan.lee@resolvedesk.example', displayName: 'Jordan Lee', role: 'requester', jobTitle: 'Laboratory Technologist', analystId: null };
+  const user = { id: 'USR-301', email: 'tatenda.mhlanga@resolvedesk.example', displayName: 'Tatenda Mhlanga', role: 'requester', jobTitle: 'Laboratory Technologist', analystId: null };
 
   it('signs in with the credentials as JSON and returns the user', async () => {
     const { calls, service } = setup(() => Response.json({ user }));
-    expect(await service.signIn('jordan.lee@resolvedesk.example', 'secret-passphrase')).toEqual({ ok: true, user });
+    expect(await service.signIn('tatenda.mhlanga@resolvedesk.example', 'secret-passphrase')).toEqual({ ok: true, user });
     expect(calls[0]).toMatchObject({ url: '/api/session', init: { method: 'POST', credentials: 'same-origin' } });
-    expect(JSON.parse(String(calls[0].init.body))).toEqual({ email: 'jordan.lee@resolvedesk.example', password: 'secret-passphrase' });
+    expect(JSON.parse(String(calls[0].init.body))).toEqual({ email: 'tatenda.mhlanga@resolvedesk.example', password: 'secret-passphrase' });
   });
 
   it('explains refused and rate-limited sign-ins without saying which part was wrong', async () => {
@@ -209,7 +209,7 @@ describe('sessions', () => {
     vi.stubGlobal('localStorage', storage);
     vi.stubGlobal('sessionStorage', storage);
     try {
-      await setup(() => Response.json({ user })).service.signIn('jordan.lee@resolvedesk.example', 'secret-passphrase');
+      await setup(() => Response.json({ user })).service.signIn('tatenda.mhlanga@resolvedesk.example', 'secret-passphrase');
       expect(storage.setItem).not.toHaveBeenCalled();
     } finally {
       vi.unstubAllGlobals();

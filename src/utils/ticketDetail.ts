@@ -93,7 +93,7 @@ export function groupEventsByDay(events: ActivityEvent[]): TimelineDay[] {
 
 /**
  * Whether the timeline should print a separate "by …" line. Messages such as
- * "Ticket resolved by Priya Raman" already name the actor.
+ * "Ticket resolved by Farai Chikowore" already name the actor.
  */
 export function shouldShowActor(event: ActivityEvent): boolean {
   return !event.message.includes(event.actor);
@@ -103,7 +103,7 @@ export function shouldShowActor(event: ActivityEvent): boolean {
 // People and outcome
 // ---------------------------------------------------------------------------
 
-/** "Maya Okafor, LIS Analyst" for support-team members; other names unchanged. */
+/** "Rutendo Moyo, LIS Analyst" for support-team members; other names unchanged. */
 export function describePerson(name: string, analysts: Analyst[]): string {
   const analyst = analysts.find((a) => a.name === name);
   return analyst ? `${analyst.name}, ${analyst.role}` : name;

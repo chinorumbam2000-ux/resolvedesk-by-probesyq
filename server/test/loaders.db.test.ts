@@ -10,7 +10,7 @@ import { createStack, resetTestDatabase } from './harness';
 /**
  * The route loaders and the ticket page's action, unchanged, running against
  * the real API and database (the application's own ticket service, with
- * `fetch` pointed at the in-process API, signed in as Grace Lindqvist).
+ * `fetch` pointed at the in-process API, signed in as Tadiwa Chimukoko).
  */
 
 const stack = createStack();
@@ -41,7 +41,7 @@ describe('loaders', () => {
     const detail = await load('INC-1021');
     expect(detail.view).toBe('support');
     expect(detail.ticket?.id).toBe('INC-1021');
-    expect(detail.actor).toMatchObject({ id: 'AN-105', name: 'Grace Lindqvist' });
+    expect(detail.actor).toMatchObject({ id: 'AN-105', name: 'Tadiwa Chimukoko' });
     expect(detail.workload).toEqual({ 'AN-101': 3, 'AN-102': 2, 'AN-103': 2, 'AN-104': 2, 'AN-106': 3 });
   });
 

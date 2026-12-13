@@ -38,8 +38,8 @@ describe('buildTicket', () => {
     });
     expect(ticket.status).toBe('Closed');
     expect(ticket.assignedAnalystId).toBe('AN-101');
-    expect(ticket.resolvedBy).toBe('Maya Okafor');
-    expect(ticket.closedBy).toBe('Grace Lindqvist');
+    expect(ticket.resolvedBy).toBe('Rutendo Moyo');
+    expect(ticket.closedBy).toBe('Tadiwa Chimukoko');
     expect(ticket.activityTimeline.map((e) => e.type)).toEqual([
       'created',
       'assigned',

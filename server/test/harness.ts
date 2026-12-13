@@ -29,24 +29,24 @@ export const TEST_HASH_PARAMS: ScryptParams = { N: 1024, r: 8, p: 1 };
 
 const email = (login: string) => `${login}@${DEMO_EMAIL_DOMAIN}`;
 export const ACCOUNTS = {
-  grace: email('grace.lindqvist'),
-  maya: email('maya.okafor'),
+  tadiwa: email('tadiwa.chimukoko'),
+  rutendo: email('rutendo.moyo'),
   admin: email('admin'),
-  jordan: email('jordan.lee'),
-  jasmine: email('jasmine.patel'),
+  tatenda: email('tatenda.mhlanga'),
+  susan: email('susan.garande'),
 } as const;
 export type AccountName = keyof typeof ACCOUNTS;
 
 /** The seeded accounts as the API reports them (for calling commands directly). */
 export const USERS: Record<AccountName, AuthUser> = {
-  grace: { id: 'USR-105', email: ACCOUNTS.grace, displayName: 'Grace Lindqvist', role: 'analyst', jobTitle: 'Senior Application Analyst', analystId: 'AN-105' },
-  maya: { id: 'USR-101', email: ACCOUNTS.maya, displayName: 'Maya Okafor', role: 'analyst', jobTitle: 'LIS Analyst', analystId: 'AN-101' },
-  admin: { id: 'USR-201', email: ACCOUNTS.admin, displayName: 'Riley Quinn', role: 'admin', jobTitle: 'Support Administrator', analystId: null },
-  jordan: { id: 'USR-301', email: ACCOUNTS.jordan, displayName: 'Jordan Lee', role: 'requester', jobTitle: 'Laboratory Technologist', analystId: null },
-  jasmine: {
+  tadiwa: { id: 'USR-105', email: ACCOUNTS.tadiwa, displayName: 'Tadiwa Chimukoko', role: 'analyst', jobTitle: 'Senior Application Analyst', analystId: 'AN-105' },
+  rutendo: { id: 'USR-101', email: ACCOUNTS.rutendo, displayName: 'Rutendo Moyo', role: 'analyst', jobTitle: 'LIS Analyst', analystId: 'AN-101' },
+  admin: { id: 'USR-201', email: ACCOUNTS.admin, displayName: 'Nyasha Sibanda', role: 'admin', jobTitle: 'Support Administrator', analystId: null },
+  tatenda: { id: 'USR-301', email: ACCOUNTS.tatenda, displayName: 'Tatenda Mhlanga', role: 'requester', jobTitle: 'Laboratory Technologist', analystId: null },
+  susan: {
     id: 'USR-302',
-    email: ACCOUNTS.jasmine,
-    displayName: 'Jasmine Patel',
+    email: ACCOUNTS.susan,
+    displayName: 'Susan Garande',
     role: 'requester',
     jobTitle: 'Laboratory Client Services Representative',
     analystId: null,
@@ -104,7 +104,7 @@ export interface StackOptions {
   now?: () => Date;
   afterWrite?: (client: Queryable, ticket: Ticket) => Promise<void>;
   database?: Db;
-  /** Who this "browser" signs in as, automatically; null: not signed in. Default: Grace Lindqvist (analyst). */
+  /** Who this "browser" signs in as, automatically; null: not signed in. Default: Tadiwa Chimukoko (analyst). */
   as?: AccountName | null;
   /** Clock for sessions (expiry tests). */
   sessionNow?: () => Date;
@@ -122,7 +122,7 @@ export function createStack({
   now = () => NOW,
   afterWrite,
   database = db,
-  as = 'grace',
+  as = 'tadiwa',
   sessionNow,
   idleMinutes,
   limiter = createSignInLimiter({ maxPerAccount: 10_000, maxPerAddress: 10_000 }),

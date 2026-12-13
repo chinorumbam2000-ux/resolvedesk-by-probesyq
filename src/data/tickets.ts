@@ -13,12 +13,12 @@ import type { Ticket } from '../types/ticket';
  */
 
 // Analyst directory ids (see analysts.ts)
-const MAYA = 'AN-101'; // LIS Analyst
-const DANIEL = 'AN-102'; // EHR Analyst
-const PRIYA = 'AN-103'; // Interface Analyst
-const THOMAS = 'AN-104'; // Clinical Applications Analyst
-const GRACE = 'AN-105'; // Senior Application Analyst
-const MARCUS = 'AN-106'; // EHR Analyst (access & registration)
+const RUTENDO = 'AN-101'; // LIS Analyst
+const TENDAI = 'AN-102'; // EHR Analyst
+const FARAI = 'AN-103'; // Interface Analyst
+const TINASHE = 'AN-104'; // Clinical Applications Analyst
+const TADIWA = 'AN-105'; // Senior Application Analyst
+const SIMBARASHE = 'AN-106'; // EHR Analyst (access & registration)
 
 const seeds: TicketSeed[] = [
   // -------------------------------------------------------------------------
@@ -27,7 +27,7 @@ const seeds: TicketSeed[] = [
     title: 'CBC results not appearing in EHR',
     description:
       'ED provider cannot see a complete blood count in the EHR for a patient being evaluated for possible sepsis. The laboratory confirms the result was verified at 08:41. Other results for this patient are visible.',
-    requester: 'Jordan Ellis',
+    requester: 'Rumbidzai Chirenje',
     requesterRole: 'ED Charge Nurse',
     department: 'Emergency Department',
     application: 'Interface Engine',
@@ -43,19 +43,19 @@ const seeds: TicketSeed[] = [
     },
     createdAt: '2026-11-18 09:04',
     steps: [
-      { at: '2026-11-18 09:11', kind: 'assign', analystId: PRIYA, by: GRACE },
-      { at: '2026-11-18 09:13', kind: 'status', to: 'In Progress', by: PRIYA },
+      { at: '2026-11-18 09:11', kind: 'assign', analystId: FARAI, by: TADIWA },
+      { at: '2026-11-18 09:13', kind: 'status', to: 'In Progress', by: FARAI },
       {
         at: '2026-11-18 09:15',
         kind: 'note',
-        by: PRIYA,
+        by: FARAI,
         title: 'LIS reviewed',
         detail: 'Result for accession 26-HEM-041873 confirmed as final in the laboratory system.',
       },
       {
         at: '2026-11-18 09:23',
         kind: 'note',
-        by: PRIYA,
+        by: FARAI,
         title: 'Interface queue reviewed',
         detail:
           'Outbound ORU message found in Failed status. The EHR returned an application error acknowledgment (MSA-1 = AE): "Ordering provider not found."',
@@ -63,7 +63,7 @@ const seeds: TicketSeed[] = [
       {
         at: '2026-11-18 09:31',
         kind: 'note',
-        by: PRIYA,
+        by: FARAI,
         title: 'Provider cross-reference checked',
         detail:
           "The ordering provider's identifier changed during re-credentialing on 11/17. The LIS-to-EHR provider cross-reference still held the previous identifier. Three more failed ORU messages for the same provider found.",
@@ -71,7 +71,7 @@ const seeds: TicketSeed[] = [
       {
         at: '2026-11-18 09:42',
         kind: 'note',
-        by: PRIYA,
+        by: FARAI,
         title: 'Corrective action completed',
         detail:
           'Cross-reference entry updated. All four failed messages resubmitted; application accept acknowledgments (AA) received for each.',
@@ -79,14 +79,14 @@ const seeds: TicketSeed[] = [
       {
         at: '2026-11-18 09:50',
         kind: 'note',
-        by: PRIYA,
+        by: FARAI,
         title: 'Result delivery verified',
         detail: 'CBC and the three additional results confirmed in the EHR. ED charge nurse confirmed visibility.',
       },
       {
         at: '2026-11-18 09:55',
         kind: 'resolve',
-        by: PRIYA,
+        by: FARAI,
         validatedAt: '2026-11-18 09:50',
         rootCause:
           "Provider identifier mismatch. The ordering provider's ID was changed in the EHR provider master during re-credentialing, but the LIS-to-EHR provider cross-reference was not updated, so the EHR rejected result messages for that provider.",
@@ -98,7 +98,7 @@ const seeds: TicketSeed[] = [
       {
         at: '2026-11-19 10:30',
         kind: 'close',
-        by: GRACE,
+        by: TADIWA,
         comment: 'post-resolution review completed with credentialing',
       },
     ],
@@ -109,7 +109,7 @@ const seeds: TicketSeed[] = [
     title: 'New laboratory employee unable to access LIS result entry',
     description:
       'A newly hired medical laboratory scientist completed LIS training but cannot access result entry or verification on the hematology bench. The account signs in successfully but only specimen receipt menus are available. The employee is scheduled to work independently starting tomorrow.',
-    requester: 'Hannah Brooks',
+    requester: 'Vimbai Gumbo',
     requesterRole: 'Hematology Laboratory Supervisor',
     department: 'Laboratory',
     application: 'LIS',
@@ -124,12 +124,12 @@ const seeds: TicketSeed[] = [
     },
     createdAt: '2026-12-03 07:12',
     steps: [
-      { at: '2026-12-03 07:30', kind: 'assign', analystId: MAYA },
-      { at: '2026-12-03 07:38', kind: 'status', to: 'In Progress', by: MAYA },
+      { at: '2026-12-03 07:30', kind: 'assign', analystId: RUTENDO },
+      { at: '2026-12-03 07:38', kind: 'status', to: 'In Progress', by: RUTENDO },
       {
         at: '2026-12-03 07:45',
         kind: 'note',
-        by: MAYA,
+        by: RUTENDO,
         title: 'Account reviewed',
         detail:
           "Account is active. Assigned security role is 'Lab Assistant – Specimen Processing', which does not include result entry or verification.",
@@ -137,7 +137,7 @@ const seeds: TicketSeed[] = [
       {
         at: '2026-12-03 07:52',
         kind: 'note',
-        by: MAYA,
+        by: RUTENDO,
         title: 'Access request compared',
         detail:
           "Approved access request specifies 'Medical Laboratory Scientist – Hematology/Coagulation'. The wrong role template was selected during provisioning.",
@@ -146,20 +146,20 @@ const seeds: TicketSeed[] = [
         at: '2026-12-03 08:05',
         kind: 'status',
         to: 'Pending',
-        by: MAYA,
+        by: RUTENDO,
         reason: 'awaiting laboratory manager confirmation of bench competencies',
       },
       {
         at: '2026-12-03 10:15',
         kind: 'status',
         to: 'In Progress',
-        by: MAYA,
+        by: RUTENDO,
         reason: 'competency confirmation received',
       },
       {
         at: '2026-12-03 10:22',
         kind: 'note',
-        by: MAYA,
+        by: RUTENDO,
         title: 'Role corrected',
         detail:
           'Security role changed to Medical Laboratory Scientist – Hematology/Coagulation and the specimen-processing role removed. No blood bank or microbiology verification access granted, per the approved request.',
@@ -167,7 +167,7 @@ const seeds: TicketSeed[] = [
       {
         at: '2026-12-03 10:40',
         kind: 'resolve',
-        by: MAYA,
+        by: RUTENDO,
         validatedAt: '2026-12-03 10:35',
         rootCause:
           'Incorrect role template selected during account provisioning: a specimen-processing role was assigned instead of the medical laboratory scientist role on the approved access request.',
@@ -184,7 +184,7 @@ const seeds: TicketSeed[] = [
     title: 'Incorrect alkaline phosphatase reference range displayed for pediatric patients',
     description:
       'Alkaline phosphatase results for pediatric patients are displaying the adult reference range and are flagged High when values are normal for age. Several results reviewed in clinic this afternoon were affected. Concern for unnecessary follow-up testing.',
-    requester: 'Dr. Alicia Moreno',
+    requester: 'Dr. Tsitsi Chiweshe',
     requesterRole: 'Pediatrician',
     department: 'Outpatient Clinic',
     application: 'LIS',
@@ -201,12 +201,12 @@ const seeds: TicketSeed[] = [
     },
     createdAt: '2026-12-04 14:20',
     steps: [
-      { at: '2026-12-04 14:32', kind: 'assign', analystId: MAYA, by: GRACE },
-      { at: '2026-12-04 14:40', kind: 'status', to: 'In Progress', by: MAYA },
+      { at: '2026-12-04 14:32', kind: 'assign', analystId: RUTENDO, by: TADIWA },
+      { at: '2026-12-04 14:40', kind: 'status', to: 'In Progress', by: RUTENDO },
       {
         at: '2026-12-04 14:58',
         kind: 'note',
-        by: MAYA,
+        by: RUTENDO,
         title: 'Test build reviewed',
         detail:
           'Reference ranges were rebuilt on 12/01 for a new chemistry reagent lot. The new range set contains only an adult range (18 years and older); pediatric age bands were not carried forward.',
@@ -214,7 +214,7 @@ const seeds: TicketSeed[] = [
       {
         at: '2026-12-04 15:20',
         kind: 'note',
-        by: MAYA,
+        by: RUTENDO,
         title: 'Impact assessed',
         detail:
           '37 pediatric alkaline phosphatase results verified since 12/01 displayed the adult range. Laboratory medical director notified and approved the interim result comment.',
@@ -222,7 +222,7 @@ const seeds: TicketSeed[] = [
       {
         at: '2026-12-04 16:45',
         kind: 'note',
-        by: MAYA,
+        by: RUTENDO,
         title: 'Corrected build prepared in TEST',
         detail:
           'Pediatric age bands rebuilt in the TEST environment from the approved range table. Validation across all age bands scheduled with chemistry for the morning of 12/05.',
@@ -235,7 +235,7 @@ const seeds: TicketSeed[] = [
     title: 'Duplicate patient record detected after ED registration',
     description:
       'The duplicate-record work queue flagged two medical records created for what appears to be the same patient during an ED visit on 12/02. Laboratory orders and results were placed on both records, so results are split across two charts.',
-    requester: 'Renee Caldwell',
+    requester: 'Chengetai Mutasa',
     requesterRole: 'HIM Data Integrity Specialist',
     department: 'Health Information Management',
     application: 'Patient Registration',
@@ -251,12 +251,12 @@ const seeds: TicketSeed[] = [
     },
     createdAt: '2026-12-03 09:40',
     steps: [
-      { at: '2026-12-03 09:58', kind: 'assign', analystId: MARCUS, by: GRACE },
-      { at: '2026-12-03 10:10', kind: 'status', to: 'In Progress', by: MARCUS },
+      { at: '2026-12-03 09:58', kind: 'assign', analystId: SIMBARASHE, by: TADIWA },
+      { at: '2026-12-03 10:10', kind: 'status', to: 'In Progress', by: SIMBARASHE },
       {
         at: '2026-12-03 10:25',
         kind: 'note',
-        by: MARCUS,
+        by: SIMBARASHE,
         title: 'Registration events reviewed',
         detail:
           'Second record was created by ED quick registration at 02:14 on 12/02 under a temporary trauma alias. Alias-to-permanent record reconciliation was not completed after the patient was identified.',
@@ -264,7 +264,7 @@ const seeds: TicketSeed[] = [
       {
         at: '2026-12-03 10:48',
         kind: 'note',
-        by: MARCUS,
+        by: SIMBARASHE,
         title: 'Downstream systems checked',
         detail:
           'LIS, radiology, and pharmacy each hold orders on both records. The merge must propagate to downstream systems through ADT merge messages (A40).',
@@ -273,13 +273,13 @@ const seeds: TicketSeed[] = [
         at: '2026-12-03 11:05',
         kind: 'status',
         to: 'Pending',
-        by: MARCUS,
+        by: SIMBARASHE,
         reason: 'awaiting HIM identity verification and merge approval',
       },
       {
         at: '2026-12-04 15:30',
         kind: 'note',
-        by: MARCUS,
+        by: SIMBARASHE,
         title: 'Follow-up with HIM',
         detail:
           'HIM identity verification in progress. Merge and downstream A40 validation will be scheduled once HIM approves.',
@@ -292,7 +292,7 @@ const seeds: TicketSeed[] = [
     title: 'HL7 laboratory result messages accumulating in interface queue',
     description:
       'Interface monitoring alert for the outbound laboratory results channel. Queue depth is over 1,400 messages and climbing. No laboratory results have reached the EHR since approximately 02:15, although results are final in the LIS.',
-    requester: 'Victor Nguyen',
+    requester: 'Kudakwashe Chikomba',
     requesterRole: 'Night Shift Laboratory Supervisor',
     department: 'Laboratory',
     application: 'Interface Engine',
@@ -309,19 +309,19 @@ const seeds: TicketSeed[] = [
     },
     createdAt: '2026-11-26 02:47',
     steps: [
-      { at: '2026-11-26 02:52', kind: 'assign', analystId: PRIYA },
-      { at: '2026-11-26 02:54', kind: 'status', to: 'In Progress', by: PRIYA },
+      { at: '2026-11-26 02:52', kind: 'assign', analystId: FARAI },
+      { at: '2026-11-26 02:54', kind: 'status', to: 'In Progress', by: FARAI },
       {
         at: '2026-11-26 02:55',
         kind: 'priority',
         to: 'Critical',
-        by: PRIYA,
+        by: FARAI,
         reason: 'result delivery to the EHR is down for all locations',
       },
       {
         at: '2026-11-26 03:02',
         kind: 'note',
-        by: PRIYA,
+        by: FARAI,
         title: 'Interface channel reviewed',
         detail:
           "Channel is running, but every send attempt fails with 'connection refused' from the EHR inbound listener. Queue depth 1,432.",
@@ -329,7 +329,7 @@ const seeds: TicketSeed[] = [
       {
         at: '2026-11-26 03:10',
         kind: 'note',
-        by: PRIYA,
+        by: FARAI,
         title: 'Receiving system checked',
         detail:
           'EHR inbound HL7 listener port is not accepting connections. The server was included in the 01:00–02:00 operating-system patch window.',
@@ -337,7 +337,7 @@ const seeds: TicketSeed[] = [
       {
         at: '2026-11-26 03:14',
         kind: 'escalate',
-        by: PRIYA,
+        by: FARAI,
         destination: 'Infrastructure Team',
         reason: 'receiving EHR interface server unavailable after patching',
         notes:
@@ -348,13 +348,13 @@ const seeds: TicketSeed[] = [
         at: '2026-11-26 04:05',
         kind: 'status',
         to: 'In Progress',
-        by: PRIYA,
+        by: FARAI,
         reason: 'Infrastructure Team restored the listener service; queue recovery resumed by interface analyst',
       },
       {
         at: '2026-11-26 04:05',
         kind: 'note',
-        by: PRIYA,
+        by: FARAI,
         title: 'Listener service restored',
         detail:
           'Infrastructure confirmed the listener service was set to manual start and did not restart after the patch reboot. Service started and set to automatic. Connection re-established at 04:03.',
@@ -362,14 +362,14 @@ const seeds: TicketSeed[] = [
       {
         at: '2026-11-26 04:40',
         kind: 'note',
-        by: PRIYA,
+        by: FARAI,
         title: 'Queue reprocessed',
         detail: 'All 1,432 queued messages processed in original sequence. Queue depth 0 at 04:36; no messages in error.',
       },
       {
         at: '2026-11-26 04:52',
         kind: 'note',
-        by: PRIYA,
+        by: FARAI,
         title: 'Result delivery verified',
         detail:
           'Twelve results across chemistry, hematology, and microbiology verified in the EHR against the LIS. ED and ICU charge nurses confirmed new results visible. Downtime procedure ended at 04:55.',
@@ -377,7 +377,7 @@ const seeds: TicketSeed[] = [
       {
         at: '2026-11-26 04:58',
         kind: 'resolve',
-        by: PRIYA,
+        by: FARAI,
         validatedAt: '2026-11-26 04:52',
         rootCause:
           'The EHR inbound HL7 listener service was configured for manual start and did not restart after the scheduled operating-system patch reboot, so the receiving application refused all connections from the interface engine.',
@@ -389,7 +389,7 @@ const seeds: TicketSeed[] = [
       {
         at: '2026-11-27 09:15',
         kind: 'close',
-        by: GRACE,
+        by: TADIWA,
         comment: 'post-incident review completed; patch checklist now includes interface listener verification',
       },
     ],
@@ -400,7 +400,7 @@ const seeds: TicketSeed[] = [
     title: 'Clinician unable to place Hemoglobin A1c order from clinic visit',
     description:
       "When ordering Hemoglobin A1c during an outpatient visit, the order displays 'This orderable is not available for the current encounter type' and cannot be signed. Other laboratory orders work normally. Started this week and affects at least two endocrinology providers.",
-    requester: 'Dr. Samuel Osei',
+    requester: 'Dr. Takudzwa Muchengeti',
     requesterRole: 'Endocrinologist',
     department: 'Outpatient Clinic',
     application: 'Orders',
@@ -414,7 +414,7 @@ const seeds: TicketSeed[] = [
       workaround: 'Providers using a paper laboratory requisition, which adds manual steps and transcription risk.',
     },
     createdAt: '2026-12-04 16:05',
-    steps: [{ at: '2026-12-04 16:30', kind: 'assign', analystId: DANIEL, by: GRACE }],
+    steps: [{ at: '2026-12-04 16:30', kind: 'assign', analystId: TENDAI, by: TADIWA }],
   },
   // -------------------------------------------------------------------------
   {
@@ -422,7 +422,7 @@ const seeds: TicketSeed[] = [
     title: 'Laboratory specimen label printer unavailable in central processing',
     description:
       'The primary specimen label printer in central processing stopped printing at the start of day shift. LIS print jobs show as sent but nothing prints. The printer powers on and shows a ready status.',
-    requester: 'Kevin Park',
+    requester: 'Munashe Nyathi',
     requesterRole: 'Specimen Processing Lead',
     department: 'Laboratory',
     application: 'LIS',
@@ -438,12 +438,12 @@ const seeds: TicketSeed[] = [
     },
     createdAt: '2026-11-21 06:40',
     steps: [
-      { at: '2026-11-21 06:48', kind: 'assign', analystId: MAYA },
-      { at: '2026-11-21 06:50', kind: 'status', to: 'In Progress', by: MAYA },
+      { at: '2026-11-21 06:48', kind: 'assign', analystId: RUTENDO },
+      { at: '2026-11-21 06:50', kind: 'status', to: 'In Progress', by: RUTENDO },
       {
         at: '2026-11-21 06:58',
         kind: 'note',
-        by: MAYA,
+        by: RUTENDO,
         title: 'LIS print queue reviewed',
         detail:
           'Jobs routed to the correct printer queue with no LIS errors. Queue temporarily redirected to the hematology backup printer.',
@@ -451,7 +451,7 @@ const seeds: TicketSeed[] = [
       {
         at: '2026-11-21 07:10',
         kind: 'note',
-        by: MAYA,
+        by: RUTENDO,
         title: 'Device checked on site',
         detail:
           "Printer configuration label shows a new IP address. The processing area network switch was replaced overnight and the printer's DHCP reservation was not carried over.",
@@ -459,14 +459,14 @@ const seeds: TicketSeed[] = [
       {
         at: '2026-11-21 07:35',
         kind: 'note',
-        by: MAYA,
+        by: RUTENDO,
         title: 'Network correction completed',
         detail: 'Network team restored the DHCP reservation. Printer power-cycled and back on its expected address at 07:41.',
       },
       {
         at: '2026-11-21 07:50',
         kind: 'note',
-        by: MAYA,
+        by: RUTENDO,
         title: 'Test labels printed',
         detail:
           'Test labels printed for chemistry, hematology, and coagulation tube types. Barcodes scanned successfully at the processing workstation and on two analyzers.',
@@ -474,7 +474,7 @@ const seeds: TicketSeed[] = [
       {
         at: '2026-11-21 07:55',
         kind: 'resolve',
-        by: MAYA,
+        by: RUTENDO,
         validatedAt: '2026-11-21 07:50',
         rootCause:
           "The printer's DHCP reservation was not migrated during an overnight network switch replacement. The printer received a new IP address, so the LIS print queue was sending jobs to an address no longer in use.",
@@ -483,7 +483,7 @@ const seeds: TicketSeed[] = [
         validationPerformed:
           'Printed test labels for multiple tube types; barcodes scanned successfully at the processing workstation and on chemistry and hematology analyzers. Processing lead confirmed normal printing for 15 minutes.',
       },
-      { at: '2026-11-22 08:00', kind: 'close', by: MAYA, comment: 'no recurrence after 24 hours' },
+      { at: '2026-11-22 08:00', kind: 'close', by: RUTENDO, comment: 'no recurrence after 24 hours' },
     ],
   },
   // -------------------------------------------------------------------------
@@ -492,7 +492,7 @@ const seeds: TicketSeed[] = [
     title: 'Surgical pathology addendum missing from patient chart',
     description:
       "A surgical pathology addendum shown as final in the laboratory system is not visible in the patient's chart. The original report is visible. The surgeon needs the addendum before a follow-up visit next week.",
-    requester: 'Lauren Mitchell',
+    requester: 'Tariro Mapfumo',
     requesterRole: 'Surgery Clinic Nurse',
     department: 'Outpatient Clinic',
     application: 'Laboratory Results',
@@ -507,19 +507,19 @@ const seeds: TicketSeed[] = [
     },
     createdAt: '2026-12-03 13:15',
     steps: [
-      { at: '2026-12-03 13:40', kind: 'assign', analystId: MAYA, by: GRACE },
-      { at: '2026-12-03 13:52', kind: 'status', to: 'In Progress', by: MAYA },
+      { at: '2026-12-03 13:40', kind: 'assign', analystId: RUTENDO, by: TADIWA },
+      { at: '2026-12-03 13:52', kind: 'status', to: 'In Progress', by: RUTENDO },
       {
         at: '2026-12-03 14:20',
         kind: 'note',
-        by: MAYA,
+        by: RUTENDO,
         title: 'LIS report status confirmed',
         detail: 'Addendum finalized in the LIS on 12/02 at 16:05 and transmitted as an HL7 MDM^T02 document message.',
       },
       {
         at: '2026-12-03 14:45',
         kind: 'note',
-        by: MAYA,
+        by: RUTENDO,
         title: 'Interface delivery confirmed',
         detail:
           "Message delivered and acknowledged (AA) by the EHR. It used document type code 'SP-ADD', introduced with the pathology module update on 11/30.",
@@ -527,7 +527,7 @@ const seeds: TicketSeed[] = [
       {
         at: '2026-12-03 15:30',
         kind: 'note',
-        by: MAYA,
+        by: RUTENDO,
         title: 'EHR document filing reviewed',
         detail:
           "EHR filed the document to the unassigned-documents holding queue because 'SP-ADD' has no document-type mapping. Six other addenda since 11/30 are in the same queue.",
@@ -535,7 +535,7 @@ const seeds: TicketSeed[] = [
       {
         at: '2026-12-03 15:42',
         kind: 'escalate',
-        by: MAYA,
+        by: RUTENDO,
         destination: 'Interface Team',
         reason: 'document-type mapping change required',
         notes:
@@ -550,7 +550,7 @@ const seeds: TicketSeed[] = [
     title: 'Float pool nurse requests Labor & Delivery documentation access',
     description:
       'I have completed Labor & Delivery cross-training and am scheduled to float to L&D starting 12/14. My current role does not include L&D flowsheets or the delivery summary. Requesting access before my first scheduled shift.',
-    requester: 'Brianna Foster',
+    requester: 'Rudo Shumba',
     requesterRole: 'Float Pool Registered Nurse',
     department: 'Nursing',
     application: 'User Access',
@@ -565,12 +565,12 @@ const seeds: TicketSeed[] = [
     },
     createdAt: '2026-12-02 11:20',
     steps: [
-      { at: '2026-12-02 13:05', kind: 'assign', analystId: MARCUS, by: GRACE },
-      { at: '2026-12-02 13:20', kind: 'status', to: 'In Progress', by: MARCUS },
+      { at: '2026-12-02 13:05', kind: 'assign', analystId: SIMBARASHE, by: TADIWA },
+      { at: '2026-12-02 13:20', kind: 'status', to: 'In Progress', by: SIMBARASHE },
       {
         at: '2026-12-02 13:30',
         kind: 'note',
-        by: MARCUS,
+        by: SIMBARASHE,
         title: 'Access request reviewed',
         detail:
           "Requested role 'RN – Labor & Delivery (Float)' requires L&D nurse manager approval and confirmation of completed cross-training competencies.",
@@ -579,7 +579,7 @@ const seeds: TicketSeed[] = [
         at: '2026-12-02 13:34',
         kind: 'status',
         to: 'Pending',
-        by: MARCUS,
+        by: SIMBARASHE,
         reason: 'awaiting L&D nurse manager approval',
       },
     ],
@@ -590,7 +590,7 @@ const seeds: TicketSeed[] = [
     title: 'Require specimen source on microbiology culture orders',
     description:
       'Microbiology requests that specimen source and collection site become required fields on culture orders. About 6% of culture specimens received last month required a call to the ordering unit to clarify the source, delaying setup and occasionally requiring recollection.',
-    requester: 'Denise Holloway',
+    requester: 'Shingirai Ndlovu',
     requesterRole: 'Microbiology Laboratory Manager',
     department: 'Laboratory',
     application: 'Orders',
@@ -605,11 +605,11 @@ const seeds: TicketSeed[] = [
     },
     createdAt: '2026-12-01 10:15',
     steps: [
-      { at: '2026-12-01 14:00', kind: 'assign', analystId: THOMAS, by: GRACE },
+      { at: '2026-12-01 14:00', kind: 'assign', analystId: TINASHE, by: TADIWA },
       {
         at: '2026-12-02 09:30',
         kind: 'note',
-        by: THOMAS,
+        by: TINASHE,
         title: 'Governance review requested',
         detail:
           'Change affects all culture orders across departments. Added to the 12/10 Clinical Informatics Governance Committee agenda for approval before build.',
@@ -622,7 +622,7 @@ const seeds: TicketSeed[] = [
     title: 'Imaging orders not transmitting from EHR to radiology system',
     description:
       'No new imaging orders have appeared on radiology worklists since about 05:30. Orders are signed in the EHR but are not reaching the radiology information system, including a stroke-alert CT ordered from the ED this morning.',
-    requester: 'Carlos Mendes',
+    requester: 'Tanaka Hove',
     requesterRole: 'CT Lead Technologist',
     department: 'Radiology',
     application: 'Radiology',
@@ -638,12 +638,12 @@ const seeds: TicketSeed[] = [
     },
     createdAt: '2026-12-05 06:52',
     steps: [
-      { at: '2026-12-05 06:56', kind: 'assign', analystId: PRIYA },
-      { at: '2026-12-05 06:57', kind: 'status', to: 'In Progress', by: PRIYA },
+      { at: '2026-12-05 06:56', kind: 'assign', analystId: FARAI },
+      { at: '2026-12-05 06:57', kind: 'status', to: 'In Progress', by: FARAI },
       {
         at: '2026-12-05 07:08',
         kind: 'note',
-        by: PRIYA,
+        by: FARAI,
         title: 'Interface channel reviewed',
         detail:
           "Imaging order channel is connected and sending. Every order since 05:28 received an application error acknowledgment (MSA-1 = AE): 'Procedure code not found'.",
@@ -651,7 +651,7 @@ const seeds: TicketSeed[] = [
       {
         at: '2026-12-05 07:22',
         kind: 'note',
-        by: PRIYA,
+        by: FARAI,
         title: 'Change history checked',
         detail:
           "Radiology system vendor applied a scheduled upgrade from 04:30 to 05:15. Rejected procedure codes match the EHR order catalog; the radiology system's procedure table appears to have been replaced during the upgrade.",
@@ -659,7 +659,7 @@ const seeds: TicketSeed[] = [
       {
         at: '2026-12-05 07:31',
         kind: 'escalate',
-        by: PRIYA,
+        by: FARAI,
         destination: 'Vendor Support',
         reason: 'procedure code table changed during radiology system upgrade',
         notes:
@@ -669,7 +669,7 @@ const seeds: TicketSeed[] = [
       {
         at: '2026-12-05 07:45',
         kind: 'note',
-        by: PRIYA,
+        by: FARAI,
         title: 'Rejected orders tracked',
         detail:
           'List of 86 rejected orders shared with radiology leadership to reconcile against downtime requisitions so no exam is performed twice when orders are resent.',
@@ -682,7 +682,7 @@ const seeds: TicketSeed[] = [
     title: 'New medication orders not reaching pharmacy verification queue',
     description:
       'Inpatient medication orders signed in the EHR since approximately 12:40 are not appearing in the pharmacy verification queue. Nurses are calling pharmacy about medications that have not been verified or dispensed.',
-    requester: 'Dr. Nadia Rahman',
+    requester: 'Dr. Fadzai Marufu',
     requesterRole: 'Inpatient Clinical Pharmacist',
     department: 'Pharmacy',
     application: 'Pharmacy',
@@ -698,12 +698,12 @@ const seeds: TicketSeed[] = [
     },
     createdAt: '2026-12-04 13:10',
     steps: [
-      { at: '2026-12-04 13:14', kind: 'assign', analystId: GRACE },
-      { at: '2026-12-04 13:15', kind: 'status', to: 'In Progress', by: GRACE },
+      { at: '2026-12-04 13:14', kind: 'assign', analystId: TADIWA },
+      { at: '2026-12-04 13:15', kind: 'status', to: 'In Progress', by: TADIWA },
       {
         at: '2026-12-04 13:24',
         kind: 'note',
-        by: GRACE,
+        by: TADIWA,
         title: 'Interface queue reviewed',
         detail:
           'Pharmacy order channel stopped processing at 12:38. A single RDE^O11 message at the head of the queue is failing repeatedly, with 214 orders queued behind it.',
@@ -711,7 +711,7 @@ const seeds: TicketSeed[] = [
       {
         at: '2026-12-04 13:41',
         kind: 'note',
-        by: GRACE,
+        by: TADIWA,
         title: 'Failing message analyzed',
         detail:
           'A free-text administration instruction contains an unescaped field delimiter, which the pharmacy system rejects as a malformed segment. The channel retries failed messages indefinitely, blocking everything behind it.',
@@ -719,14 +719,14 @@ const seeds: TicketSeed[] = [
       {
         at: '2026-12-04 13:50',
         kind: 'note',
-        by: GRACE,
+        by: TADIWA,
         title: 'Queue released',
         detail: 'Failing message moved to the error queue. Channel resumed and processed the 214 queued orders by 14:12.',
       },
       {
         at: '2026-12-04 14:35',
         kind: 'note',
-        by: GRACE,
+        by: TADIWA,
         title: 'Orders reconciled with pharmacy',
         detail:
           'Pharmacy identified 9 orders already processed manually during the outage and discontinued the interfaced duplicates. The failed order was entered manually by pharmacy.',
@@ -734,7 +734,7 @@ const seeds: TicketSeed[] = [
       {
         at: '2026-12-04 14:55',
         kind: 'note',
-        by: GRACE,
+        by: TADIWA,
         title: 'Order flow verified',
         detail:
           'Test orders for a synthetic test patient reached the verification queue within seconds. Pharmacy confirmed normal order flow.',
@@ -742,7 +742,7 @@ const seeds: TicketSeed[] = [
       {
         at: '2026-12-04 15:02',
         kind: 'resolve',
-        by: GRACE,
+        by: TADIWA,
         validatedAt: '2026-12-04 14:55',
         rootCause:
           'A medication order containing an unescaped HL7 delimiter in a free-text field was rejected by the pharmacy system. The interface channel retried the failed message indefinitely, blocking all later orders.',
@@ -759,7 +759,7 @@ const seeds: TicketSeed[] = [
     title: 'ED tracking board not displaying new patient arrivals',
     description:
       'Patients registered in the ED since about 06:00 are not showing on the department tracking board. Patients registered earlier are still displayed. Triage nurses cannot see who is waiting to be triaged.',
-    requester: 'Tasha Greene',
+    requester: 'Nyarai Masuku',
     requesterRole: 'ED Charge Nurse',
     department: 'Emergency Department',
     application: 'EHR',
@@ -775,12 +775,12 @@ const seeds: TicketSeed[] = [
     },
     createdAt: '2026-12-05 07:20',
     steps: [
-      { at: '2026-12-05 07:24', kind: 'assign', analystId: DANIEL, by: GRACE },
-      { at: '2026-12-05 07:26', kind: 'status', to: 'In Progress', by: DANIEL },
+      { at: '2026-12-05 07:24', kind: 'assign', analystId: TENDAI, by: TADIWA },
+      { at: '2026-12-05 07:26', kind: 'status', to: 'In Progress', by: TENDAI },
       {
         at: '2026-12-05 07:40',
         kind: 'note',
-        by: DANIEL,
+        by: TENDAI,
         title: 'Issue reproduced',
         detail:
           'Confirmed on three ED workstations. New patients have correct ED encounters and arrival status in the EHR; only the tracking board view excludes them.',
@@ -788,7 +788,7 @@ const seeds: TicketSeed[] = [
       {
         at: '2026-12-05 08:05',
         kind: 'note',
-        by: DANIEL,
+        by: TENDAI,
         title: 'Configuration change identified',
         detail:
           "The 05:45 configuration migration updated the tracking board location filter. New ED encounters receive location code 'ED-ARRV' from the 11/30 ED location restructure, which the updated filter does not include.",
@@ -801,7 +801,7 @@ const seeds: TicketSeed[] = [
     title: 'Urine culture still showing as preliminary after finalization',
     description:
       'A urine culture with susceptibility results still displays as Preliminary in the EHR. Microbiology confirmed by phone that the culture was finalized yesterday. Infection prevention needs the final status for surveillance reporting.',
-    requester: 'Olivia Grant',
+    requester: 'Chiedza Mlambo',
     requesterRole: 'Infection Prevention Nurse',
     department: 'Nursing',
     application: 'Laboratory Results',
@@ -817,12 +817,12 @@ const seeds: TicketSeed[] = [
     },
     createdAt: '2026-11-24 10:05',
     steps: [
-      { at: '2026-11-24 10:20', kind: 'assign', analystId: MAYA, by: GRACE },
-      { at: '2026-11-24 10:28', kind: 'status', to: 'In Progress', by: MAYA },
+      { at: '2026-11-24 10:20', kind: 'assign', analystId: RUTENDO, by: TADIWA },
+      { at: '2026-11-24 10:28', kind: 'status', to: 'In Progress', by: RUTENDO },
       {
         at: '2026-11-24 10:40',
         kind: 'note',
-        by: MAYA,
+        by: RUTENDO,
         title: 'LIS result status reviewed',
         detail:
           'Susceptibility was corrected on 11/23. The correction was saved but not verified, so the LIS still holds the culture at preliminary status and no final result was sent.',
@@ -830,21 +830,21 @@ const seeds: TicketSeed[] = [
       {
         at: '2026-11-24 10:55',
         kind: 'note',
-        by: MAYA,
+        by: RUTENDO,
         title: 'Interface history checked',
         detail: 'Only a preliminary ORU (OBR-25 = P) was sent for this culture. No errors in the results channel.',
       },
       {
         at: '2026-11-24 11:20',
         kind: 'note',
-        by: MAYA,
+        by: RUTENDO,
         title: 'Result verified by microbiology',
         detail: 'Microbiology technologist verified the corrected susceptibility. Final ORU (OBR-25 = F) sent and acknowledged.',
       },
       {
         at: '2026-11-24 11:35',
         kind: 'resolve',
-        by: MAYA,
+        by: RUTENDO,
         validatedAt: '2026-11-24 11:30',
         rootCause:
           'User workflow: a corrected susceptibility result was saved but not verified in the LIS, so the culture remained preliminary and no final result was transmitted.',
@@ -856,7 +856,7 @@ const seeds: TicketSeed[] = [
       {
         at: '2026-11-25 09:00',
         kind: 'close',
-        by: MAYA,
+        by: RUTENDO,
         comment: 'infection prevention confirmed final status',
       },
     ],
@@ -867,7 +867,7 @@ const seeds: TicketSeed[] = [
     title: 'Fall-risk section missing from nursing admission assessment',
     description:
       'Since the admission assessment update on 11/10, the fall-risk screening section does not appear for patients admitted to 4 West. Other units see it normally. Nurses are using a separate form, so the screening does not flow into the care plan.',
-    requester: 'Rachel Kim',
+    requester: 'Ruvimbo Tshuma',
     requesterRole: 'Nurse Manager, 4 West Medical-Surgical',
     department: 'Nursing',
     application: 'Clinical Documentation',
@@ -883,19 +883,19 @@ const seeds: TicketSeed[] = [
     },
     createdAt: '2026-11-12 08:30',
     steps: [
-      { at: '2026-11-12 08:52', kind: 'assign', analystId: THOMAS, by: GRACE },
-      { at: '2026-11-12 09:05', kind: 'status', to: 'In Progress', by: THOMAS },
+      { at: '2026-11-12 08:52', kind: 'assign', analystId: TINASHE, by: TADIWA },
+      { at: '2026-11-12 09:05', kind: 'status', to: 'In Progress', by: TINASHE },
       {
         at: '2026-11-12 09:40',
         kind: 'note',
-        by: THOMAS,
+        by: TINASHE,
         title: 'Issue reproduced',
         detail: 'Reproduced for a 4 West admission in a read-only view. Section displays for other medical-surgical units.',
       },
       {
         at: '2026-11-12 10:15',
         kind: 'note',
-        by: THOMAS,
+        by: TINASHE,
         title: 'Display rule reviewed',
         detail:
           "The section's display rule is limited to a list of inpatient unit codes copied from the previous form version. It still lists 4 West's retired unit code, not the code assigned after the unit renumbering.",
@@ -903,7 +903,7 @@ const seeds: TicketSeed[] = [
       {
         at: '2026-11-12 14:30',
         kind: 'note',
-        by: THOMAS,
+        by: TINASHE,
         title: 'Correction built and tested',
         detail:
           'Display rule updated in TEST with the current 4 West unit code; section displays and interventions populate the care plan. Approved for the evening build migration.',
@@ -911,7 +911,7 @@ const seeds: TicketSeed[] = [
       {
         at: '2026-11-13 07:45',
         kind: 'note',
-        by: THOMAS,
+        by: TINASHE,
         title: 'Post-migration check completed',
         detail:
           'After migration, two 4 West nurses completed admission assessments on synthetic test patients; the section displayed and interventions populated the care plan.',
@@ -919,7 +919,7 @@ const seeds: TicketSeed[] = [
       {
         at: '2026-11-13 08:00',
         kind: 'resolve',
-        by: THOMAS,
+        by: TINASHE,
         validatedAt: '2026-11-13 07:45',
         rootCause:
           "The fall-risk section's display rule referenced a retired unit code for 4 West. The rule was copied forward when the admission assessment was updated, hiding the section for that unit.",
@@ -931,7 +931,7 @@ const seeds: TicketSeed[] = [
       {
         at: '2026-11-14 10:00',
         kind: 'close',
-        by: THOMAS,
+        by: TINASHE,
         comment: 'nurse manager confirmed resolution',
       },
     ],
@@ -942,7 +942,7 @@ const seeds: TicketSeed[] = [
     title: 'Real-time insurance eligibility checks timing out at registration',
     description:
       'Insurance eligibility checks from the registration screen are timing out on about half of attempts since this morning. Staff are retrying several times per patient, increasing wait times at outpatient check-in.',
-    requester: 'Monique Davis',
+    requester: 'Kudzai Gwenzi',
     requesterRole: 'Patient Access Representative',
     department: 'Registration',
     application: 'Patient Registration',
@@ -958,12 +958,12 @@ const seeds: TicketSeed[] = [
     },
     createdAt: '2026-11-30 09:20',
     steps: [
-      { at: '2026-11-30 09:45', kind: 'assign', analystId: MARCUS, by: GRACE },
-      { at: '2026-11-30 10:00', kind: 'status', to: 'In Progress', by: MARCUS },
+      { at: '2026-11-30 09:45', kind: 'assign', analystId: SIMBARASHE, by: TADIWA },
+      { at: '2026-11-30 10:00', kind: 'status', to: 'In Progress', by: SIMBARASHE },
       {
         at: '2026-11-30 10:30',
         kind: 'note',
-        by: MARCUS,
+        by: SIMBARASHE,
         title: 'Timeouts analyzed',
         detail:
           '47% of eligibility requests since 07:00 timed out after 30 seconds waiting for the clearinghouse. Requests are formatted correctly; no errors logged by the registration application.',
@@ -971,7 +971,7 @@ const seeds: TicketSeed[] = [
       {
         at: '2026-11-30 11:10',
         kind: 'note',
-        by: MARCUS,
+        by: SIMBARASHE,
         title: 'Clearinghouse contacted',
         detail:
           'Clearinghouse confirmed degraded response times for a subset of payers following a platform change on 11/29 and opened a case on its side.',
@@ -980,13 +980,13 @@ const seeds: TicketSeed[] = [
         at: '2026-11-30 11:15',
         kind: 'status',
         to: 'Pending',
-        by: MARCUS,
+        by: SIMBARASHE,
         reason: 'awaiting clearinghouse fix',
       },
       {
         at: '2026-12-03 16:00',
         kind: 'note',
-        by: MARCUS,
+        by: SIMBARASHE,
         title: 'Vendor update received',
         detail:
           "Clearinghouse fix scheduled for its 12/06 maintenance window. Timeout rate has decreased to about 20%. Will re-test after the window.",
@@ -999,7 +999,7 @@ const seeds: TicketSeed[] = [
     title: 'Hospitalist unable to sign progress notes and discharge summaries',
     description:
       "When signing notes, I receive 'Your signing authority is not active.' I can create and save notes but cannot sign them. Several progress notes and two discharge summaries are waiting for signature.",
-    requester: 'Dr. Ethan Marsh',
+    requester: 'Dr. Tafadzwa Nyoni',
     requesterRole: 'Hospitalist',
     department: 'Hospital Medicine',
     application: 'Clinical Documentation',
@@ -1015,12 +1015,12 @@ const seeds: TicketSeed[] = [
     },
     createdAt: '2026-12-04 08:15',
     steps: [
-      { at: '2026-12-04 08:30', kind: 'assign', analystId: MARCUS, by: GRACE },
-      { at: '2026-12-04 08:34', kind: 'status', to: 'In Progress', by: MARCUS },
+      { at: '2026-12-04 08:30', kind: 'assign', analystId: SIMBARASHE, by: TADIWA },
+      { at: '2026-12-04 08:34', kind: 'status', to: 'In Progress', by: SIMBARASHE },
       {
         at: '2026-12-04 08:50',
         kind: 'note',
-        by: MARCUS,
+        by: SIMBARASHE,
         title: 'Provider security reviewed',
         detail:
           "Signing authority end date was 12/03, the end of the prior reappointment period. Medical staff office confirmed reappointment was approved on 11/28, but the EHR provider record was not updated.",
@@ -1028,14 +1028,14 @@ const seeds: TicketSeed[] = [
       {
         at: '2026-12-04 09:05',
         kind: 'note',
-        by: MARCUS,
+        by: SIMBARASHE,
         title: 'Signing authority updated',
         detail: 'End date extended to the new reappointment period per medical staff office confirmation.',
       },
       {
         at: '2026-12-04 09:20',
         kind: 'resolve',
-        by: MARCUS,
+        by: SIMBARASHE,
         validatedAt: '2026-12-04 09:15',
         rootCause:
           'Provider signing authority expired at the end of the previous reappointment period because the approved reappointment was not entered in the EHR provider record.',
@@ -1052,7 +1052,7 @@ const seeds: TicketSeed[] = [
     title: 'Daily laboratory turnaround-time report missing Emergency Department orders',
     description:
       'The daily laboratory turnaround-time report has not included any Emergency Department orders since 11/30. Inpatient and outpatient data look complete. The report is used for the weekly ED turnaround review with ED leadership.',
-    requester: 'Steven Ward',
+    requester: 'Blessing Chigumba',
     requesterRole: 'Laboratory Operations Manager',
     department: 'Laboratory',
     application: 'Reporting',
@@ -1068,12 +1068,12 @@ const seeds: TicketSeed[] = [
     },
     createdAt: '2026-12-02 15:10',
     steps: [
-      { at: '2026-12-03 08:30', kind: 'assign', analystId: THOMAS, by: GRACE },
-      { at: '2026-12-03 09:00', kind: 'status', to: 'In Progress', by: THOMAS },
+      { at: '2026-12-03 08:30', kind: 'assign', analystId: TINASHE, by: TADIWA },
+      { at: '2026-12-03 09:00', kind: 'status', to: 'In Progress', by: TINASHE },
       {
         at: '2026-12-03 10:20',
         kind: 'note',
-        by: THOMAS,
+        by: TINASHE,
         title: 'Report logic reviewed',
         detail:
           "Report selects ED orders by patient location code. The 11/30 ED location restructure added 'ED-ARRV' and three treatment-zone codes; the report filter still lists only the retired codes.",
@@ -1081,7 +1081,7 @@ const seeds: TicketSeed[] = [
       {
         at: '2026-12-04 11:00',
         kind: 'note',
-        by: THOMAS,
+        by: TINASHE,
         title: 'Updated report in testing',
         detail:
           "Filter changed to use the 'All ED locations' grouping instead of individual codes. Comparing test output against a manual extract for 11/30–12/03.",
@@ -1094,7 +1094,7 @@ const seeds: TicketSeed[] = [
     title: 'Barcode scanners not reading patient wristbands during medication administration',
     description:
       'Handheld scanners on ICU medication carts are not reading patient wristbands. Medication barcodes scan normally. Started with the new wristband supply delivered this morning. Nurses are using the manual override, which requires a documented reason each time.',
-    requester: 'Angela Torres',
+    requester: 'Ropafadzo Machingura',
     requesterRole: 'ICU Registered Nurse',
     department: 'Nursing',
     application: 'Pharmacy',
@@ -1116,7 +1116,7 @@ const seeds: TicketSeed[] = [
     title: 'Add repeat lactate order to ED sepsis order set',
     description:
       'Requesting that the ED sepsis order set include a pre-selected repeat lactate, timed 2–4 hours after the initial draw, when the initial lactate is elevated. Physicians currently order the repeat separately and it is sometimes missed during busy shifts.',
-    requester: 'Dr. Leah Sorensen',
+    requester: 'Dr. Panashe Rusike',
     requesterRole: 'Emergency Medicine Physician',
     department: 'Emergency Department',
     application: 'Orders',
@@ -1137,7 +1137,7 @@ const seeds: TicketSeed[] = [
     title: 'Laboratory result comments truncated when displayed in the EHR',
     description:
       'A physician office called because a coagulation result comment in the EHR ends mid-sentence. The full comment displays in the LIS. Long interpretive comments appear to be cut off after a fixed length.',
-    requester: 'Jasmine Patel',
+    requester: 'Susan Garande',
     requesterRole: 'Laboratory Client Services Representative',
     department: 'Laboratory',
     application: 'Interface Engine',
@@ -1151,7 +1151,7 @@ const seeds: TicketSeed[] = [
       workaround: 'Laboratory client services reading full comments to providers on request.',
     },
     createdAt: '2026-12-04 11:45',
-    steps: [{ at: '2026-12-04 12:10', kind: 'assign', analystId: PRIYA, by: GRACE }],
+    steps: [{ at: '2026-12-04 12:10', kind: 'assign', analystId: FARAI, by: TADIWA }],
   },
   // -------------------------------------------------------------------------
   {
@@ -1159,7 +1159,7 @@ const seeds: TicketSeed[] = [
     title: 'Chemistry auto-verification holding all basic metabolic panels',
     description:
       'Since 05:30, every basic metabolic panel is being held for manual review instead of auto-verifying. Technologists are verifying each panel manually and ED and inpatient chemistry turnaround times are increasing.',
-    requester: 'Robert Hayes',
+    requester: 'Tonderai Mandaza',
     requesterRole: 'Chemistry Section Supervisor',
     department: 'Laboratory',
     application: 'LIS',
@@ -1175,12 +1175,12 @@ const seeds: TicketSeed[] = [
     },
     createdAt: '2026-12-05 06:10',
     steps: [
-      { at: '2026-12-05 06:18', kind: 'assign', analystId: MAYA },
-      { at: '2026-12-05 06:20', kind: 'status', to: 'In Progress', by: MAYA },
+      { at: '2026-12-05 06:18', kind: 'assign', analystId: RUTENDO },
+      { at: '2026-12-05 06:20', kind: 'status', to: 'In Progress', by: RUTENDO },
       {
         at: '2026-12-05 06:42',
         kind: 'note',
-        by: MAYA,
+        by: RUTENDO,
         title: 'Hold reason reviewed',
         detail:
           "All held panels show 'delta check failed – no prior result available', including patients with recent prior results.",
@@ -1188,7 +1188,7 @@ const seeds: TicketSeed[] = [
       {
         at: '2026-12-05 07:15',
         kind: 'note',
-        by: MAYA,
+        by: RUTENDO,
         title: 'Rule change identified',
         detail:
           'The delta-check rule was edited on 12/04 to add a new calcium reagent test code. The prior-result lookup now references only the new code, so no prior result is found and every panel fails.',
@@ -1196,7 +1196,7 @@ const seeds: TicketSeed[] = [
       {
         at: '2026-12-05 07:50',
         kind: 'note',
-        by: MAYA,
+        by: RUTENDO,
         title: 'Corrected rule in testing',
         detail:
           'Corrected rule built in TEST to look up prior results under both the previous and new calcium codes. Testing with synthetic specimens before requesting emergency change approval.',
@@ -1209,7 +1209,7 @@ const seeds: TicketSeed[] = [
     title: 'Newly approved formulary medication not appearing in order search',
     description:
       'A medication approved by the Pharmacy & Therapeutics Committee was added to the formulary on 12/03, but providers cannot find it in medication order search. Pharmacy is receiving calls from providers who want to order it.',
-    requester: 'Owen Fischer',
+    requester: 'Anesu Kanengoni',
     requesterRole: 'Pharmacy Informatics Pharmacist',
     department: 'Pharmacy',
     application: 'Pharmacy',
@@ -1230,7 +1230,7 @@ const seeds: TicketSeed[] = [
     title: 'Scanned outpatient documents filing to the wrong encounter',
     description:
       "Scanned consent forms and outside records from batch indexing are filing to each patient's most recent encounter instead of the encounter selected during indexing. Documents are on the correct patient but the wrong visit.",
-    requester: 'Tamara Lewis',
+    requester: 'Memory Chakanyuka',
     requesterRole: 'HIM Document Imaging Specialist',
     department: 'Health Information Management',
     application: 'Clinical Documentation',
@@ -1246,12 +1246,12 @@ const seeds: TicketSeed[] = [
     },
     createdAt: '2026-12-01 13:30',
     steps: [
-      { at: '2026-12-01 13:55', kind: 'assign', analystId: THOMAS, by: GRACE },
-      { at: '2026-12-01 14:10', kind: 'status', to: 'In Progress', by: THOMAS },
+      { at: '2026-12-01 13:55', kind: 'assign', analystId: TINASHE, by: TADIWA },
+      { at: '2026-12-01 14:10', kind: 'status', to: 'In Progress', by: TINASHE },
       {
         at: '2026-12-01 14:45',
         kind: 'note',
-        by: THOMAS,
+        by: TINASHE,
         title: 'Indexing workflow reviewed',
         detail:
           'Encounter captured from the barcode cover sheet is not retained when the batch is released. The batch profile then defaults the blank encounter to the most recent visit.',
@@ -1259,7 +1259,7 @@ const seeds: TicketSeed[] = [
       {
         at: '2026-12-02 10:20',
         kind: 'note',
-        by: THOMAS,
+        by: TINASHE,
         title: 'Batch profile corrected',
         detail:
           'Profile updated to keep the cover-sheet encounter on release. Default-to-most-recent disabled; documents without an encounter now route to the HIM review queue.',
@@ -1267,7 +1267,7 @@ const seeds: TicketSeed[] = [
       {
         at: '2026-12-02 14:40',
         kind: 'resolve',
-        by: THOMAS,
+        by: TINASHE,
         validatedAt: '2026-12-02 14:30',
         rootCause:
           "The batch indexing profile defaulted the encounter to the patient's most recent visit and did not retain the encounter captured from the barcode cover sheet when the batch was released.",

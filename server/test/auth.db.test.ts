@@ -75,9 +75,9 @@ describe('password hashing', () => {
 describe('signing in', () => {
   it('starts a server-side session in an HttpOnly, SameSite=Strict cookie and returns the user, never credentials', async () => {
     const { app } = anonymous();
-    const response = await app.inject(signInRequest(ACCOUNTS.grace, TEST_PASSWORD));
+    const response = await app.inject(signInRequest(ACCOUNTS.tadiwa, TEST_PASSWORD));
     expect(response.statusCode).toBe(200);
-    expect(response.json()).toEqual({ user: USERS.grace });
+    expect(response.json()).toEqual({ user: USERS.tadiwa });
     expect(response.body).not.toMatch(/scrypt|password/i);
 
     const cookie = sessionCookie(response.headers['set-cookie']);
@@ -92,13 +92,13 @@ describe('signing in', () => {
   it('marks the cookie Secure with the __Host- prefix when configured for HTTPS (production)', async () => {
     const prod = buildApp({ commands: createTicketCommands({ db }), auth: createAuthService({ db }), db, secureCookies: true });
     afterAll(() => prod.close());
-    const response = await prod.inject(signInRequest(ACCOUNTS.grace, TEST_PASSWORD));
+    const response = await prod.inject(signInRequest(ACCOUNTS.tadiwa, TEST_PASSWORD));
     const cookie = [response.headers['set-cookie']].flat()[0]!;
     expect(cookie).toMatch(/^__Host-resolvedesk_session=[\w-]{43}; Path=\/; HttpOnly; SameSite=Strict; Secure$/);
   });
 
   it('accepts the email in any case and with surrounding spaces', async () => {
-    expect((await anonymous().app.inject(signInRequest('  Grace.Lindqvist@ResolveDesk.EXAMPLE ', TEST_PASSWORD))).statusCode).toBe(200);
+    expect((await anonymous().app.inject(signInRequest('  Tadiwa.Chimukoko@ResolveDesk.EXAMPLE ', TEST_PASSWORD))).statusCode).toBe(200);
   });
 
   it('refuses a wrong password, an unknown account and an inactive account with the same answer', async () => {
@@ -106,9 +106,9 @@ describe('signing in', () => {
     const { app } = anonymous();
     const answers = [];
     for (const [email, password] of [
-      [ACCOUNTS.grace, 'not-the-password-1'],
+      [ACCOUNTS.tadiwa, 'not-the-password-1'],
       ['nobody@resolvedesk.example', TEST_PASSWORD],
-      ['thomas.whitfield@resolvedesk.example', TEST_PASSWORD],
+      ['tinashe.mupfumi@resolvedesk.example', TEST_PASSWORD],
     ]) {
       const response = await app.inject(signInRequest(email, password));
       expect(response.statusCode).toBe(401);
@@ -121,16 +121,16 @@ describe('signing in', () => {
 
   it('refuses malformed sign-in requests (400)', async () => {
     const { app } = anonymous();
-    for (const payload of [{}, { email: ACCOUNTS.grace }, { email: ACCOUNTS.grace, password: 'x'.repeat(300) }, { email: 1, password: 2 }]) {
+    for (const payload of [{}, { email: ACCOUNTS.tadiwa }, { email: ACCOUNTS.tadiwa, password: 'x'.repeat(300) }, { email: 1, password: 2 }]) {
       expect((await app.inject({ method: 'POST', url: '/api/session', payload, headers: json })).statusCode).toBe(400);
     }
   });
 
   it('replaces any existing session (no session fixation)', async () => {
     const stack = anonymous();
-    await stack.signIn('grace');
+    await stack.signIn('tadiwa');
     const first = stack.jar.get(COOKIE)!;
-    await stack.signIn('grace');
+    await stack.signIn('tadiwa');
     expect(stack.jar.get(COOKIE)).not.toBe(first);
     expect(await sessionCount()).toBe(1);
     const reused = await stack.app.inject({ url: '/api/tickets', headers: { cookie: `${COOKIE}=${first}` } });
@@ -142,11 +142,11 @@ describe('signing in', () => {
 describe('sessions', () => {
   it('report the signed-in user, and persist across requests and new pages with the same cookie', async () => {
     const stack = anonymous();
-    await stack.signIn('jordan');
-    for (let i = 0; i < 3; i++) expect(await stack.service.getSession()).toEqual(USERS.jordan);
+    await stack.signIn('tatenda');
+    for (let i = 0; i < 3; i++) expect(await stack.service.getSession()).toEqual(USERS.tatenda);
     // A new "page" (new service instance) with the same browser cookies.
     const again = await stack.app.inject({ url: '/api/session', headers: { cookie: `${COOKIE}=${stack.jar.get(COOKIE)}` } });
-    expect(again.json()).toEqual({ user: USERS.jordan });
+    expect(again.json()).toEqual({ user: USERS.tatenda });
   });
 
   it('report no user without a session, and clear an unknown session cookie', async () => {
@@ -164,23 +164,23 @@ describe('sessions', () => {
 
   it('keep several sessions independent (two browsers, two users)', async () => {
     const [a, b] = [anonymous(), anonymous()];
-    await a.signIn('grace');
-    await b.signIn('jordan');
-    expect(await a.service.getSession()).toEqual(USERS.grace);
-    expect(await b.service.getSession()).toEqual(USERS.jordan);
+    await a.signIn('tadiwa');
+    await b.signIn('tatenda');
+    expect(await a.service.getSession()).toEqual(USERS.tadiwa);
+    expect(await b.service.getSession()).toEqual(USERS.tatenda);
     await a.service.signOut();
     expect(await a.service.getSession()).toBeNull();
-    expect(await b.service.getSession()).toEqual(USERS.jordan);
+    expect(await b.service.getSession()).toEqual(USERS.tatenda);
   });
 
   it('end after the idle timeout; activity extends them', async () => {
     let clock = NOW.getTime();
     const stack = createStack({ as: null, sessionNow: () => new Date(clock), idleMinutes: 30 });
-    await stack.signIn('grace');
+    await stack.signIn('tadiwa');
     clock += 25 * 60_000;
-    expect(await stack.service.getSession()).toEqual(USERS.grace);
+    expect(await stack.service.getSession()).toEqual(USERS.tadiwa);
     clock += 25 * 60_000; // 50 minutes after sign-in, 25 after the last request
-    expect(await stack.service.getSession()).toEqual(USERS.grace);
+    expect(await stack.service.getSession()).toEqual(USERS.tadiwa);
     clock += 31 * 60_000;
     expect(await stack.service.getSession()).toBeNull();
     await expect(stack.service.listTickets()).rejects.toBeInstanceOf(AuthenticationRequiredError);
@@ -189,11 +189,11 @@ describe('sessions', () => {
   it('end after the absolute lifetime however active', async () => {
     let clock = NOW.getTime();
     const auth = createAuthService({ db, now: () => new Date(clock), idleMinutes: 30, absoluteHours: 1 });
-    const result = await auth.signIn(ACCOUNTS.grace, TEST_PASSWORD, '127.0.0.1');
+    const result = await auth.signIn(ACCOUNTS.tadiwa, TEST_PASSWORD, '127.0.0.1');
     if (!result.ok) throw new Error('sign-in failed');
     for (let minutes = 20; minutes < 60; minutes += 20) {
       clock = NOW.getTime() + minutes * 60_000;
-      expect(await auth.authenticate(result.token)).toEqual(USERS.grace);
+      expect(await auth.authenticate(result.token)).toEqual(USERS.tadiwa);
     }
     clock = NOW.getTime() + 61 * 60_000;
     expect(await auth.authenticate(result.token)).toBeNull();
@@ -201,7 +201,7 @@ describe('sessions', () => {
 
   it('end when the account is deactivated', async () => {
     const stack = anonymous();
-    await stack.signIn('grace');
+    await stack.signIn('tadiwa');
     await db.query(`UPDATE users SET active = false WHERE id = 'USR-105'`);
     expect(await stack.service.getSession()).toBeNull();
   });
@@ -209,9 +209,9 @@ describe('sessions', () => {
   it('are removed once expired, when someone next signs in', async () => {
     let clock = NOW.getTime();
     const stack = createStack({ as: null, sessionNow: () => new Date(clock), idleMinutes: 30 });
-    await stack.signIn('grace');
+    await stack.signIn('tadiwa');
     clock += 2 * 60 * 60_000;
-    await stack.signIn('maya');
+    await stack.signIn('rutendo');
     const { rows } = await db.query<{ user_id: string }>('SELECT user_id FROM sessions');
     expect(rows).toEqual([{ user_id: 'USR-101' }]);
   });
@@ -220,7 +220,7 @@ describe('sessions', () => {
 describe('signing out', () => {
   it('ends the session on the server and clears the cookie; the old cookie no longer works', async () => {
     const stack = anonymous();
-    await stack.signIn('grace');
+    await stack.signIn('tadiwa');
     const token = stack.jar.get(COOKIE)!;
     const response = await stack.app.inject({ method: 'DELETE', url: '/api/session', headers: { cookie: `${COOKIE}=${token}` } });
     expect(response.statusCode).toBe(204);
@@ -279,7 +279,7 @@ describe('cross-site request forgery', () => {
       expect(create.statusCode).toBe(403);
       const signOut = await stack.app.inject({ method: 'DELETE', url: '/api/session', headers: { cookie, ...headers } });
       expect(signOut.statusCode).toBe(403);
-      const signIn = await stack.app.inject(signInRequest(ACCOUNTS.jordan, TEST_PASSWORD, headers));
+      const signIn = await stack.app.inject(signInRequest(ACCOUNTS.tatenda, TEST_PASSWORD, headers));
       expect(signIn.statusCode).toBe(403);
     }
     expect(await databaseFingerprint()).toEqual(before);
@@ -298,20 +298,20 @@ describe('repeated failed sign-ins', () => {
   it('are limited per account and address (429 with Retry-After); other accounts still work', async () => {
     let clock = 0;
     const stack = createStack({ as: null, limiter: createSignInLimiter({ maxPerAccount: 3, maxPerAddress: 10, windowMs: 60_000, now: () => clock }) });
-    for (let i = 0; i < 3; i++) expect((await stack.app.inject(signInRequest(ACCOUNTS.grace, 'wrong-password-123'))).statusCode).toBe(401);
-    const limited = await stack.app.inject(signInRequest(ACCOUNTS.grace, TEST_PASSWORD));
+    for (let i = 0; i < 3; i++) expect((await stack.app.inject(signInRequest(ACCOUNTS.tadiwa, 'wrong-password-123'))).statusCode).toBe(401);
+    const limited = await stack.app.inject(signInRequest(ACCOUNTS.tadiwa, TEST_PASSWORD));
     expect(limited.statusCode).toBe(429);
     expect(limited.headers['retry-after']).toBe('60');
     expect(limited.json()).toEqual({ error: { code: 'too_many_attempts', message: AUTH_MESSAGES.tooManyAttempts } });
-    expect((await stack.app.inject(signInRequest(ACCOUNTS.jordan, TEST_PASSWORD))).statusCode).toBe(200);
+    expect((await stack.app.inject(signInRequest(ACCOUNTS.tatenda, TEST_PASSWORD))).statusCode).toBe(200);
     clock += 61_000;
-    expect((await stack.app.inject(signInRequest(ACCOUNTS.grace, TEST_PASSWORD))).statusCode).toBe(200);
+    expect((await stack.app.inject(signInRequest(ACCOUNTS.tadiwa, TEST_PASSWORD))).statusCode).toBe(200);
   });
 
   it('are limited per address across accounts', async () => {
     const stack = createStack({ as: null, limiter: createSignInLimiter({ maxPerAccount: 100, maxPerAddress: 4 }) });
     for (let i = 0; i < 4; i++) await stack.app.inject(signInRequest(`guess${i}@resolvedesk.example`, 'wrong-password-123'));
-    expect((await stack.app.inject(signInRequest(ACCOUNTS.grace, TEST_PASSWORD))).statusCode).toBe(429);
+    expect((await stack.app.inject(signInRequest(ACCOUNTS.tadiwa, TEST_PASSWORD))).statusCode).toBe(429);
   });
 });
 
@@ -325,8 +325,8 @@ describe('logs', () => {
       logger: loggerOptions('debug', { write: (line) => lines.push(line) }),
     });
     afterAll(() => logged.close());
-    await logged.inject(signInRequest(ACCOUNTS.grace, 'a-wrong-password-77'));
-    const ok = await logged.inject(signInRequest(ACCOUNTS.grace, TEST_PASSWORD));
+    await logged.inject(signInRequest(ACCOUNTS.tadiwa, 'a-wrong-password-77'));
+    const ok = await logged.inject(signInRequest(ACCOUNTS.tadiwa, TEST_PASSWORD));
     const token = tokenOf(ok.headers['set-cookie']);
     await logged.inject({ url: '/api/tickets', headers: { cookie: `${COOKIE}=${token}` } });
     await logged.inject({ method: 'DELETE', url: '/api/session', headers: { cookie: `${COOKIE}=${token}` } });

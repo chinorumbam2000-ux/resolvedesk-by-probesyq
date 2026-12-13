@@ -14,8 +14,8 @@ import { USERS, createStack, databaseFingerprint, db, resetTestDatabase } from '
 /** The HTTP API: endpoints, status codes and the security baseline. */
 
 const { inject } = createStack();
-/** An authentication service that treats every request as Grace's (for apps built with stub commands). */
-const graceAuth = { authenticate: async () => USERS.grace } as unknown as AuthService;
+/** An authentication service that treats every request as Tadiwa's (for apps built with stub commands). */
+const tadiwaAuth = { authenticate: async () => USERS.tadiwa } as unknown as AuthService;
 beforeEach(resetTestDatabase);
 
 const basis = (id: string) => seedTickets.find((t) => t.id === id)!.activityTimeline.at(-1)!.id;
@@ -27,7 +27,7 @@ describe('read endpoints', () => {
     expect((await inject('/api/tickets')).json().tickets).toHaveLength(24);
     expect((await inject('/api/tickets/inc-1013')).json().ticket.id).toBe('INC-1013');
     expect((await inject('/api/analysts')).json().analysts).toHaveLength(6);
-    expect((await inject('/api/session')).json().user).toMatchObject({ id: 'USR-105', displayName: 'Grace Lindqvist', analystId: 'AN-105' });
+    expect((await inject('/api/session')).json().user).toMatchObject({ id: 'USR-105', displayName: 'Tadiwa Chimukoko', analystId: 'AN-105' });
     expect((await inject('/api/health')).json()).toEqual({ status: 'ok' });
   });
 
@@ -192,7 +192,7 @@ describe('failures', () => {
         offline.inject({ url: '/api/tickets', headers: { cookie } }),
         offline.inject('/api/health'),
         offline.inject({ method: 'POST', url: '/api/tickets/INC-1013/notes', payload: { title: 'x', details: 'y', basedOn: 'z' }, headers: { cookie } }),
-        offline.inject({ method: 'POST', url: '/api/session', payload: { email: 'grace.lindqvist@resolvedesk.example', password: 'x' } }),
+        offline.inject({ method: 'POST', url: '/api/session', payload: { email: 'tadiwa.chimukoko@resolvedesk.example', password: 'x' } }),
       ]) {
         const response = await request;
         expect(response.statusCode).toBe(503);
@@ -210,7 +210,7 @@ describe('failures', () => {
         throw new Error('relation "secret_table" does not exist at /srv/internal/path.ts:42');
       },
     } as unknown as TicketCommands;
-    const failing = buildApp({ commands: broken, auth: graceAuth, db });
+    const failing = buildApp({ commands: broken, auth: tadiwaAuth, db });
     try {
       const response = await failing.inject('/api/tickets');
       expect(response.statusCode).toBe(500);

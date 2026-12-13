@@ -297,11 +297,11 @@ Open http://localhost:5173 and sign in with any of these fictional accounts, usi
 
 | Email | Name | Role |
 | --- | --- | --- |
-| `grace.lindqvist@resolvedesk.example` | Grace Lindqvist, Senior Application Analyst | Application Analyst |
-| `maya.okafor@resolvedesk.example` (and the other analysts, `firstname.lastname@…`) | The six support-team analysts | Application Analyst |
-| `admin@resolvedesk.example` | Riley Quinn, Support Administrator | Support Administrator |
-| `jordan.lee@resolvedesk.example` | Jordan Lee, Laboratory Technologist | Requester |
-| `jasmine.patel@resolvedesk.example` | Jasmine Patel, Laboratory Client Services Representative (reported INC-1021) | Requester |
+| `tadiwa.chimukoko@resolvedesk.example` | Tadiwa Chimukoko, Senior Application Analyst | Application Analyst |
+| `rutendo.moyo@resolvedesk.example` (and the other analysts, `firstname.lastname@…`) | The six support-team analysts | Application Analyst |
+| `admin@resolvedesk.example` | Nyasha Sibanda, Support Administrator | Support Administrator |
+| `tatenda.mhlanga@resolvedesk.example` | Tatenda Mhlanga, Laboratory Technologist | Requester |
+| `susan.garande@resolvedesk.example` | Susan Garande, Laboratory Client Services Representative (reported INC-1021) | Requester |
 
 ### Useful commands
 

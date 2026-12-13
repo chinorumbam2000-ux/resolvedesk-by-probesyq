@@ -72,7 +72,7 @@ describe('parseTicketRecord', () => {
     ['activity recorded after resolution', () => {
       const tl = resolvedRec.activityTimeline as Record<string, unknown>[];
       const last = tl.at(-1)!;
-      return { ...resolvedRec, troubleshootingNotes: [...(resolvedRec.troubleshootingNotes as unknown[]), { id: 'INC-1012-N99', createdAt: last.timestamp, author: 'Grace Lindqvist', title: 'Late note', detail: 'Added after resolution.' }], activityTimeline: [...tl, { ...last, id: 'INC-1012-E99', type: 'note_added', message: 'Troubleshooting note added: Late note', change: null }] };
+      return { ...resolvedRec, troubleshootingNotes: [...(resolvedRec.troubleshootingNotes as unknown[]), { id: 'INC-1012-N99', createdAt: last.timestamp, author: 'Tadiwa Chimukoko', title: 'Late note', detail: 'Added after resolution.' }], activityTimeline: [...tl, { ...last, id: 'INC-1012-E99', type: 'note_added', message: 'Troubleshooting note added: Late note', change: null }] };
     }],
     ['a root cause on an unresolved ticket', () => ({ ...roundTrip(seedTickets.find((t) => t.id === 'INC-1013')), rootCause: 'Guessed early.' })],
     ['a closed ticket without prior resolution', () => ({ ...closedRec, rootCause: null, resolutionSummary: null, validationPerformed: null, resolvedAt: null, resolvedBy: null })],
@@ -82,12 +82,12 @@ describe('parseTicketRecord', () => {
       return { ...closedRec, activityTimeline: tl };
     }],
     ['a closure time that disagrees with its event', () => ({ ...closedRec, closedAt: closedRec.resolvedAt })],
-    ['closure details on a resolved ticket', () => ({ ...resolvedRec, closedAt: resolvedRec.updatedAt, closedBy: 'Grace Lindqvist', closureNote: 'Closed early.' })],
+    ['closure details on a resolved ticket', () => ({ ...resolvedRec, closedAt: resolvedRec.updatedAt, closedBy: 'Tadiwa Chimukoko', closureNote: 'Closed early.' })],
     ['an Escalated status with no escalation record', () => {
       const open = roundTrip(seedTickets.find((t) => t.id === 'INC-1006'));
       const timeline = open.activityTimeline as Record<string, unknown>[];
       const at = timeline.at(-1)!.timestamp;
-      return { ...open, status: 'Escalated', activityTimeline: [...timeline, { id: 'INC-1006-E99', timestamp: at, type: 'status_changed', actor: 'Grace Lindqvist', message: 'Status changed from Open to Escalated', change: { from: 'Open', to: 'Escalated' } }] };
+      return { ...open, status: 'Escalated', activityTimeline: [...timeline, { id: 'INC-1006-E99', timestamp: at, type: 'status_changed', actor: 'Tadiwa Chimukoko', message: 'Status changed from Open to Escalated', change: { from: 'Open', to: 'Escalated' } }] };
     }],
   ];
   it.each(historyCorruption)('rejects a record with %s', (_, make) => {

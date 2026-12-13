@@ -47,7 +47,7 @@ describe('ticketService.createTicket', () => {
       escalations: [],
     });
     expect(ticket.activityTimeline).toHaveLength(1);
-    expect(ticket.activityTimeline[0]).toMatchObject({ type: 'created', actor: 'Avery Collins' });
+    expect(ticket.activityTimeline[0]).toMatchObject({ type: 'created', actor: 'Tafara Madziva' });
     expect(await service.getTicketById('inc-1025')).toEqual(ticket);
   });
 
@@ -117,7 +117,7 @@ describe('created tickets in the rest of the application', () => {
     expect((await queue(service, ''))[0].id).toBe('INC-1025'); // newest first by default
     expect((await queue(service, 'search=inc-1025')).map((t) => t.id)).toEqual(['INC-1025']);
     expect((await queue(service, 'search=flowsheet saving')).map((t) => t.id)).toEqual(['INC-1025']);
-    expect((await queue(service, 'search=avery')).map((t) => t.id)).toEqual(['INC-1025']);
+    expect((await queue(service, 'search=tafara')).map((t) => t.id)).toEqual(['INC-1025']);
     expect((await queue(service, 'status=new')).map((t) => t.id)).toContain('INC-1025');
     expect((await queue(service, 'analyst=unassigned')).map((t) => t.id)).toContain('INC-1025');
     expect(
@@ -214,11 +214,11 @@ describe('analyst actions through the service', () => {
       title: 'Workflow reproduced',
       details: 'Reproduced with a test patient in the training environment.',
     });
-    expect(ticket.troubleshootingNotes.at(-1)!.author).toBe('Grace Lindqvist');
+    expect(ticket.troubleshootingNotes.at(-1)!.author).toBe('Tadiwa Chimukoko');
     const { rows } = await db.query(`SELECT author_analyst_id FROM investigation_notes WHERE id = $1`, [ticket.troubleshootingNotes.at(-1)!.id]);
     expect(rows[0].author_analyst_id).toBe('AN-105');
     const events = await db.query(`SELECT actor, recorded_by_user_id, recorded_by_role FROM activity_events WHERE ticket_id = 'INC-1013' ORDER BY position DESC LIMIT 1`);
-    expect(events.rows[0]).toEqual({ actor: 'Grace Lindqvist', recorded_by_user_id: 'USR-105', recorded_by_role: 'analyst' });
+    expect(events.rows[0]).toEqual({ actor: 'Tadiwa Chimukoko', recorded_by_user_id: 'USR-105', recorded_by_role: 'analyst' });
   });
 
   it('reports the database being unavailable, and saves nothing', async () => {
@@ -252,7 +252,7 @@ describe('analyst actions in the queue and dashboard', () => {
     expect(ids(await queue(service, 'status=new'))).not.toContain('INC-1020');
     expect(ids(await queue(service, 'analyst=an-101'))).toContain('INC-1020');
     expect(ids(await queue(service, 'priority=critical'))).toContain('INC-1020');
-    expect(ids(await queue(service, 'search=maya okafor'))).toContain('INC-1020');
+    expect(ids(await queue(service, 'search=rutendo moyo'))).toContain('INC-1020');
     expect((await queue(service, 'sort=priority'))[0].priority).toBe('Critical');
     const byAnalyst = await queue(service, 'sort=analyst');
     expect(byAnalyst.findIndex((t) => t.id === 'INC-1020')).toBeLessThan(byAnalyst.findIndex((t) => t.assignedAnalystId === null));
@@ -419,11 +419,11 @@ describe('resolution and closure through the service', () => {
     const ownerId = (await service.getTicketById('INC-1013'))!.assignedAnalystId;
 
     const resolved = await service.resolveTicket('INC-1013', RESOLUTION);
-    expect(resolved).toMatchObject({ status: 'Resolved', resolvedBy: 'Grace Lindqvist', assignedAnalystId: ownerId });
+    expect(resolved).toMatchObject({ status: 'Resolved', resolvedBy: 'Tadiwa Chimukoko', assignedAnalystId: ownerId });
     expect(await session().getTicketById('INC-1013')).toEqual(resolved);
 
     const closed = await service.closeTicket('INC-1013', { closureNote: CLOSURE });
-    expect(closed).toMatchObject({ status: 'Closed', closedBy: 'Grace Lindqvist', closureNote: CLOSURE, rootCause: RESOLUTION.rootCause });
+    expect(closed).toMatchObject({ status: 'Closed', closedBy: 'Tadiwa Chimukoko', closureNote: CLOSURE, rootCause: RESOLUTION.rootCause });
     expect(await session().getTicketById('INC-1013')).toEqual(closed);
   });
 

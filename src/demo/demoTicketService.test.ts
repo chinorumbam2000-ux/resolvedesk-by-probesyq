@@ -23,7 +23,7 @@ const make = (storage: RoleStorage = memory()) => createDemoTicketService({ stor
 const draft = {
   title: 'Reference lab results not filing to chart',
   description: 'Send-out results from the reference laboratory have not appeared in the EHR since this morning.',
-  requesterName: 'Morgan Ellery',
+  requesterName: 'Ruramai Chidzivo',
   requesterRole: 'Other',
   requesterRoleOther: 'Clinic Coordinator',
   department: 'Laboratory',
@@ -53,7 +53,7 @@ describe('static recruiter demo ticket service', () => {
     await expect(service.listTickets()).rejects.toBeInstanceOf(AuthenticationRequiredError);
 
     const user = await service.chooseRole('analyst');
-    expect(user).toMatchObject({ id: DEMO_PERSONAS.analyst, displayName: 'Grace Lindqvist', role: 'analyst', analystId: 'AN-105' });
+    expect(user).toMatchObject({ id: DEMO_PERSONAS.analyst, displayName: 'Tadiwa Chimukoko', role: 'analyst', analystId: 'AN-105' });
     expect(await service.getSession()).toEqual(user);
   });
 
@@ -65,7 +65,7 @@ describe('static recruiter demo ticket service', () => {
     expect(await first.listMyTickets()).toHaveLength(2);
 
     const reloaded = make(storage);
-    expect((await reloaded.getSession())?.displayName).toBe('Jasmine Patel');
+    expect((await reloaded.getSession())?.displayName).toBe('Susan Garande');
     expect((await reloaded.listMyTickets()).map((t) => t.id)).toEqual(['INC-1021']);
   });
 
@@ -87,7 +87,7 @@ describe('static recruiter demo ticket service', () => {
     };
     const service = make(broken);
     expect(await service.getSession()).toBeNull();
-    expect((await service.chooseRole('admin')).displayName).toBe('Riley Quinn');
+    expect((await service.chooseRole('admin')).displayName).toBe('Nyasha Sibanda');
     await service.signOut();
     expect(await service.getSession()).toBeNull();
   });
@@ -126,7 +126,7 @@ describe('static recruiter demo ticket service', () => {
 
     const resumed = await service.resumeInvestigation('INC-1008', { escalationId, reason: 'Mapping change deployed.', basedOn });
     expect(resumed.status).toBe('In Progress');
-    expect(resumed.activityTimeline.at(-1)).toMatchObject({ actor: 'Grace Lindqvist' });
+    expect(resumed.activityTimeline.at(-1)).toMatchObject({ actor: 'Tadiwa Chimukoko' });
     expect(resumed.activityTimeline.at(-1)?.timestamp).toBe(NOW.toISOString());
     expect((await service.getTicketById('INC-1008'))?.status).toBe('In Progress');
 
@@ -142,8 +142,8 @@ describe('static recruiter demo ticket service', () => {
     await service.chooseRole('admin');
     const ticket = (await service.getTicketById('INC-1021'))!;
     const noted = await service.addInvestigationNote('INC-1021', { title: 'Reviewed', details: 'Checked the comment field mapping on the outbound route.', basedOn: latestEventId(ticket) });
-    expect(noted.troubleshootingNotes.at(-1)).toMatchObject({ author: 'Riley Quinn', title: 'Reviewed' });
-    expect(noted.activityTimeline.at(-1)).toMatchObject({ actor: 'Riley Quinn' });
+    expect(noted.troubleshootingNotes.at(-1)).toMatchObject({ author: 'Nyasha Sibanda', title: 'Reviewed' });
+    expect(noted.activityTimeline.at(-1)).toMatchObject({ actor: 'Nyasha Sibanda' });
 
     const users = await service.listUsers();
     expect(users).toHaveLength(9);
@@ -179,7 +179,7 @@ describe('static recruiter demo ticket service', () => {
       id: 'INC-1025',
       status: 'New',
       assignedAnalystId: null,
-      requester: 'Jasmine Patel',
+      requester: 'Susan Garande',
       requesterRole: 'Laboratory Client Services Representative',
     });
     expect((await service.listMyTickets()).map((t) => t.id)).toEqual(['INC-1021', 'INC-1025']);
@@ -188,7 +188,7 @@ describe('static recruiter demo ticket service', () => {
     await service.chooseRole('analyst');
     expect((await service.listTickets()).at(-1)?.id).toBe('INC-1025');
     const onBehalf = await service.createTicket(draft);
-    expect(onBehalf).toMatchObject({ id: 'INC-1026', requester: 'Morgan Ellery', requesterRole: 'Clinic Coordinator' });
+    expect(onBehalf).toMatchObject({ id: 'INC-1026', requester: 'Ruramai Chidzivo', requesterRole: 'Clinic Coordinator' });
   });
 
   it('Reset Demo restores the seed data and keeps the role', async () => {

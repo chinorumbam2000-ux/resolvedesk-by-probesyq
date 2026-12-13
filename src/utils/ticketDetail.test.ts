@@ -42,10 +42,10 @@ describe('groupEventsByDay', () => {
 
 describe('describePerson', () => {
   it('adds the role for support analysts', () => {
-    expect(describePerson('Priya Raman', analysts)).toBe('Priya Raman, Interface Analyst');
+    expect(describePerson('Farai Chikowore', analysts)).toBe('Farai Chikowore, Interface Analyst');
   });
   it('leaves requesters and unknown names unchanged', () => {
-    expect(describePerson('Jordan Ellis', analysts)).toBe('Jordan Ellis');
+    expect(describePerson('Rumbidzai Chirenje', analysts)).toBe('Rumbidzai Chirenje');
   });
 });
 
@@ -115,7 +115,7 @@ describe('escalation history', () => {
   it('records when and by whom a seeded escalation was returned from', () => {
     const [entry] = describeEscalations(ticket('INC-1005'));
     expect(entry.active).toBe(false);
-    expect(entry.returned).toEqual({ at: expect.any(String), by: 'Priya Raman' });
+    expect(entry.returned).toEqual({ at: expect.any(String), by: 'Farai Chikowore' });
   });
 
   it('keeps earlier escalations as history after a return and a second escalation', () => {
@@ -124,7 +124,7 @@ describe('escalation history', () => {
 
     const resumed = done(resumeInvestigation(first, { escalationId: 'INC-1013-X01', reason: 'Listener restored; resuming validation.' }, later));
     expect(describeEscalations(resumed)).toEqual([
-      { escalation: first.escalations[0], active: false, returned: { at: '2026-12-05T18:30:00.000Z', by: 'Grace Lindqvist' } },
+      { escalation: first.escalations[0], active: false, returned: { at: '2026-12-05T18:30:00.000Z', by: 'Tadiwa Chimukoko' } },
     ]);
 
     const second = done(escalateTicket(resumed, { ...input, destination: 'Vendor Support' }, later));

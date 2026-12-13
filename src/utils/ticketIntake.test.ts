@@ -24,7 +24,7 @@ describe('validateTicketDraft', () => {
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(result.input).toMatchObject({
-      requester: 'Avery Collins', // trimmed
+      requester: 'Tafara Madziva', // trimmed
       requesterRole: 'Nurse',
       module: 'Flowsheets / Vital Signs',
       priority: 'High',
@@ -209,8 +209,8 @@ describe('createNewTicket', () => {
         id: 'INC-1025-E01',
         timestamp: '2026-12-05T16:42:00.000Z',
         type: 'created',
-        actor: 'Avery Collins',
-        message: 'Ticket submitted by Avery Collins (Nurse) with status New',
+        actor: 'Tafara Madziva',
+        message: 'Ticket submitted by Tafara Madziva (Nurse) with status New',
         change: { from: null, to: 'New' },
       },
     ]);

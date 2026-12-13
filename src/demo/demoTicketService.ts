@@ -47,9 +47,9 @@ import {
 
 /** The role personas offered on the role selector: synthetic accounts from the seed data. */
 export const DEMO_PERSONAS: Record<UserRole, string> = {
-  analyst: 'USR-105', // Grace Lindqvist, Senior Application Analyst
-  requester: 'USR-302', // Jasmine Patel, submitted INC-1021
-  admin: 'USR-201', // Riley Quinn, Support Administrator
+  analyst: 'USR-105', // Tadiwa Chimukoko, Senior Application Analyst
+  requester: 'USR-302', // Susan Garande, submitted INC-1021
+  admin: 'USR-201', // Nyasha Sibanda, Support Administrator
 };
 
 /** The part of the Web Storage API the demo uses (sessionStorage in the browser). */

@@ -70,7 +70,7 @@ describe('detail helpers', () => {
   it('labels reassignments distinctly from first assignments', () => {
     const assigned = seedTickets[0].activityTimeline.find((e) => e.type === 'assigned')!;
     expect(eventLabel(assigned)).toBe('Assignment');
-    expect(eventLabel({ ...assigned, change: { from: 'Maya Okafor', to: 'Priya Raman' } })).toBe('Reassignment');
+    expect(eventLabel({ ...assigned, change: { from: 'Rutendo Moyo', to: 'Farai Chikowore' } })).toBe('Reassignment');
   });
 
   it('counts active tickets per analyst for assignment decisions', () => {

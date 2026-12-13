@@ -3,7 +3,7 @@ import type { TicketDraft } from '../utils/ticketIntake';
 
 /** A complete, valid Create Ticket submission. */
 export const VALID_DRAFT: TicketDraft = {
-  requesterName: '  Avery Collins ',
+  requesterName: '  Tafara Madziva ',
   requesterRole: 'Nurse',
   requesterRoleOther: '',
   department: 'Nursing',

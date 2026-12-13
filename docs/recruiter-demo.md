@@ -55,9 +55,9 @@ The role selector offers three personas from the synthetic seed accounts (`src/d
 
 | Role | Persona | Sees |
 | --- | --- | --- |
-| Application Analyst | Grace Lindqvist, Senior Application Analyst | Dashboard, queue, every ticket and all analyst actions |
-| Requester | Jasmine Patel, Laboratory Client Services Representative | My Tickets (INC-1021) and Create Ticket |
-| Support Administrator | Riley Quinn | Everything an analyst sees, plus the read-only Users page |
+| Application Analyst | Tadiwa Chimukoko, Senior Application Analyst | Dashboard, queue, every ticket and all analyst actions |
+| Requester | Susan Garande, Laboratory Client Services Representative | My Tickets (INC-1021) and Create Ticket |
+| Support Administrator | Nyasha Sibanda | Everything an analyst sees, plus the read-only Users page |
 
 The chosen role is kept in `sessionStorage` (this tab only), so a refresh or a deep link keeps it. Switch role
 returns to the role selector without reloading, so a ticket a requester just submitted is visible to the

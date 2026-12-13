@@ -155,6 +155,6 @@ therefore cannot silently overwrite each other's work.
 ## What requesters see
 
 Requesters follow their own tickets in a simplified view: the status with a plain-language explanation, a
-progress bar, the assigned analyst, and progress updates such as "Assigned to Maya Okafor" or "Status changed
+progress bar, the assigned analyst, and progress updates such as "Assigned to Rutendo Moyo" or "Status changed
 from Open to In Progress". Internal investigation notes, escalation details and the reasons analysts record
 are not shown to requesters, and the API does not send them.
