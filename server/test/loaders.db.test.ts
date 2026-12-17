@@ -42,7 +42,7 @@ describe('loaders', () => {
     expect(detail.view).toBe('support');
     expect(detail.ticket?.id).toBe('INC-1021');
     expect(detail.actor).toMatchObject({ id: 'AN-105', name: 'Tadiwa Chimukoko' });
-    expect(detail.workload).toEqual({ 'AN-101': 3, 'AN-102': 2, 'AN-103': 2, 'AN-104': 2, 'AN-106': 3 });
+    expect(detail.workload).toEqual({ 'AN-101': 2, 'AN-102': 2, 'AN-103': 3, 'AN-104': 2, 'AN-105': 1, 'AN-106': 2 });
   });
 
   it('return no ticket for unknown or malformed ids', async () => {
@@ -138,7 +138,7 @@ describe('ticketDetailAction: escalation', () => {
   });
 
   it('returns field errors for an invalid escalation', async () => {
-    expect(await call('INC-1003', { intent: 'escalate', input: { destination: 'Help Desk', basedOn: seedBasis('INC-1003') } })).toMatchObject({
+    expect(await call('INC-1020', { intent: 'escalate', input: { destination: 'Help Desk', basedOn: seedBasis('INC-1020') } })).toMatchObject({
       ok: false,
       errors: { destination: expect.any(String), reason: expect.any(String), notes: expect.any(String) },
     });

@@ -7,19 +7,19 @@ describe('dashboard metrics', () => {
   it('are calculated from the synthetic dataset', () => {
     const m = calculateDashboardMetrics(seedTickets);
     expect(m).toMatchObject({
-      active: 15,
-      new: 3,
+      active: 14,
+      new: 2,
       inProgress: 4,
       pending: 3,
       escalated: 2,
-      unassigned: 3,
-      urgent: 6,
+      unassigned: 2,
+      urgent: 7,
       critical: 1,
-      resolved: 9,
-      awaitingClosure: 4,
-      resolutionSampleSize: 9,
+      resolved: 10,
+      awaitingClosure: 5,
+      resolutionSampleSize: 10,
     });
-    expect(formatDuration(m.averageResolutionMs!)).toBe('6h 46m');
+    expect(formatDuration(m.averageResolutionMs!)).toBe('5h 38m');
   });
 
   it('handle an empty result set', () => {

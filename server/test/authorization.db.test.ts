@@ -170,24 +170,24 @@ describe('requesters', () => {
 describe('analysts', () => {
   it('work the full lifecycle; the history records the signed-in analyst', async () => {
     const tadiwa = asAnalyst(browser('tadiwa').service);
-    await tadiwa.assignTicket('INC-1020', { analystId: 'AN-101' });
-    await tadiwa.updateTicketStatus('INC-1020', { status: 'Open', reason: 'Ticket reviewed and accepted by LIS support.' });
-    await tadiwa.updateTicketStatus('INC-1020', { status: 'In Progress', reason: REASON });
-    await tadiwa.updateTicketPriority('INC-1020', { priority: 'Critical', reason: 'Impact confirmed across the laboratory.' });
-    await tadiwa.addInvestigationNote('INC-1020', { title: 'LIS result verified', details: 'Result confirmed as Final in the LIS.' });
-    await tadiwa.escalateTicket('INC-1020', ESCALATION);
-    await tadiwa.resumeInvestigation('INC-1020', { escalationId: 'INC-1020-X01', reason: 'Interface Team corrected the outbound route.' });
-    await tadiwa.resolveTicket('INC-1020', RESOLUTION);
-    const closed = await tadiwa.closeTicket('INC-1020', { closureNote: 'Resolution and validation reviewed.' });
+    await tadiwa.assignTicket('INC-1023', { analystId: 'AN-101' });
+    await tadiwa.updateTicketStatus('INC-1023', { status: 'Open', reason: 'Ticket reviewed and accepted by LIS support.' });
+    await tadiwa.updateTicketStatus('INC-1023', { status: 'In Progress', reason: REASON });
+    await tadiwa.updateTicketPriority('INC-1023', { priority: 'Critical', reason: 'Impact confirmed across the laboratory.' });
+    await tadiwa.addInvestigationNote('INC-1023', { title: 'LIS result verified', details: 'Result confirmed as Final in the LIS.' });
+    await tadiwa.escalateTicket('INC-1023', ESCALATION);
+    await tadiwa.resumeInvestigation('INC-1023', { escalationId: 'INC-1023-X01', reason: 'Interface Team corrected the outbound route.' });
+    await tadiwa.resolveTicket('INC-1023', RESOLUTION);
+    const closed = await tadiwa.closeTicket('INC-1023', { closureNote: 'Resolution and validation reviewed.' });
     expect(closed).toMatchObject({ status: 'Closed', resolvedBy: 'Tadiwa Chimukoko', closedBy: 'Tadiwa Chimukoko' });
 
     const { rows } = await db.query<{ actor: string; recorded_by_user_id: string | null; recorded_by_role: string | null }>(
-      `SELECT actor, recorded_by_user_id, recorded_by_role FROM activity_events WHERE ticket_id = 'INC-1020' ORDER BY position`,
+      `SELECT actor, recorded_by_user_id, recorded_by_role FROM activity_events WHERE ticket_id = 'INC-1023' ORDER BY position`,
     );
     expect(rows[0]).toEqual({ actor: expect.any(String), recorded_by_user_id: null, recorded_by_role: null }); // seeded history
     for (const row of rows.slice(1)) expect(row).toEqual({ actor: 'Tadiwa Chimukoko', recorded_by_user_id: 'USR-105', recorded_by_role: 'analyst' });
-    const notes = await db.query(`SELECT recorded_by_user_id FROM investigation_notes WHERE ticket_id = 'INC-1020'`);
-    const escalations = await db.query(`SELECT recorded_by_user_id FROM escalations WHERE ticket_id = 'INC-1020'`);
+    const notes = await db.query(`SELECT recorded_by_user_id FROM investigation_notes WHERE ticket_id = 'INC-1023'`);
+    const escalations = await db.query(`SELECT recorded_by_user_id FROM escalations WHERE ticket_id = 'INC-1023'`);
     expect([...notes.rows, ...escalations.rows]).toEqual([{ recorded_by_user_id: 'USR-105' }, { recorded_by_user_id: 'USR-105' }]);
   });
 
@@ -251,7 +251,7 @@ describe('administrators', () => {
     const admin = asAnalyst(browser('admin').service);
     const before = await databaseFingerprint();
     // Resolve a New, unassigned ticket; close an unresolved one; skip straight to Closed.
-    await expect(admin.resolveTicket('INC-1020', RESOLUTION)).rejects.toBeInstanceOf(TicketActionError);
+    await expect(admin.resolveTicket('INC-1023', RESOLUTION)).rejects.toBeInstanceOf(TicketActionError);
     await expect(admin.closeTicket('INC-1013', { closureNote: 'Force close.' })).rejects.toBeInstanceOf(TicketActionError);
     await expect(admin.updateTicketStatus('INC-1013', { status: 'Closed', reason: 'Force close.' })).rejects.toBeInstanceOf(TicketActionError);
     expect(await databaseFingerprint()).toEqual(before);

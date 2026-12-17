@@ -866,7 +866,7 @@ describe('seeded outcomes meet the live rules', () => {
 describe('validation guidance', () => {
   it('suggests checks that fit the issue type, without filling anything in', () => {
     expect(validationGuidanceFor(byId('INC-1021')).label).toBe('an interface issue');
-    expect(validationGuidanceFor(byId('INC-1009')).label).toBe('an access issue');
+    expect(validationGuidanceFor(byId('INC-1002')).label).toBe('an access issue');
     expect(validationGuidanceFor(byId('INC-1003')).label).toBe('a configuration issue');
     expect(validationGuidanceFor(byId('INC-1006')).label).toBe('an order-entry issue');
     expect(validationGuidanceFor(byId('INC-1008')).label).toBe('a laboratory result issue');

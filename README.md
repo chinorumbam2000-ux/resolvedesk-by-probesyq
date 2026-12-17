@@ -48,15 +48,19 @@ application (React, Fastify, PostgreSQL) is this repository; see [docs/recruiter
 - **PHI-aware safeguards:** no patient fields, a visible warning, and refusal of obvious patient identifiers in
   free text.
 
-The seed dataset holds 24 synthetic tickets across every status, for example:
+The seed dataset holds 24 synthetic tickets across every status. About 60% involve laboratory systems (orders,
+specimens, analyzers, the LIS, result interfaces and result display); the rest cover pharmacy, radiology,
+registration, health information management, documentation and access. For example:
 
 | Ticket | Scenario |
 | --- | --- |
 | INC-1001 | CBC results not appearing in the EHR: a failed HL7 ORU result message, traced to a provider cross-reference |
-| INC-1005 | HL7 laboratory result messages accumulating in the interface queue (escalated to the Infrastructure Team) |
-| INC-1002 | New laboratory employee unable to access LIS result entry |
-| INC-1022 | Chemistry auto-verification holding all basic metabolic panels |
-| INC-1008 | Surgical pathology addendum missing from the chart (escalated to the Interface Team) |
+| INC-1015 | Hematology analyzer results stopped between the middleware and the LIS after a middleware update; downtime results reconciled before the queue was released |
+| INC-1003 | Pediatric reference-range error fixed in the LIS, but the corrected results were held at the interface engine until a route filter was fixed |
+| INC-1020 | Critical results not raising EHR alerts after an LIS upgrade changed the abnormal flags it sends (the laboratory's phone notification continued) |
+| INC-1009 | A chemistry unit change (mg/dL to mg/L) on a reused result code: mixed EHR trend lines and an overstated quality report |
+| INC-1018 | ED troponin turnaround split stage by stage, tracing the delay to an order priority that the interface mapped to Routine |
+| INC-1011 | Radiology orders not reaching the radiology system after a vendor upgrade (escalated to Vendor Support) |
 
 ResolveDesk tracks and supports HL7 and interface incidents like these. It is not an interface engine and does
 not send, receive or process HL7 or FHIR messages itself.
@@ -166,7 +170,7 @@ npm run test:db   # database integration tests (TEST_DATABASE_URL; the database 
 | **Authentication & authorization** | Sign-in, sessions and expiry, cookie attributes, rate limiting; every route for every role; requester ownership; refused requests leave the database unchanged |
 | **Concurrency** | Simultaneous changes (exactly one wins) and stale forms refused with 409 |
 
-At version 0.9.0: 752 unit tests and 172 database integration tests, all passing. Releases are also checked in
+At version 0.9.0: 768 unit tests and 172 database integration tests, all passing. Releases are also checked in
 a real browser (Microsoft Edge, driven by Playwright) against an isolated database; those browser suites are
 not yet part of this repository.
 

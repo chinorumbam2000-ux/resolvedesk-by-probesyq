@@ -128,6 +128,68 @@ describe('synthetic ticket dataset', () => {
   });
 });
 
+/**
+ * Laboratory coverage. ResolveDesk supports EHR, LIS and clinical systems, so
+ * laboratory incidents are the larger share without crowding out the rest.
+ * These checks look at structure (modules, statuses, who did the work), not
+ * at exact wording.
+ */
+const LAB_APPLICATIONS: readonly string[] = ['LIS', 'Laboratory Results'];
+const isLaboratory = (t: Ticket) =>
+  LAB_APPLICATIONS.includes(t.application) || t.department === 'Laboratory' || /laborator|\blab\b|result/i.test(`${t.module} ${t.title}`);
+const notesOf = (t: Ticket) => t.troubleshootingNotes.map((n) => `${n.title} ${n.detail}`).join(' ');
+
+describe('laboratory incident coverage', () => {
+  it('keeps laboratory incidents to roughly half to two thirds of the dataset', () => {
+    const share = seedTickets.filter(isLaboratory).length / seedTickets.length;
+    expect(share).toBeGreaterThanOrEqual(0.5);
+    expect(share).toBeLessThanOrEqual(0.65);
+  });
+
+  it('keeps non-laboratory breadth across pharmacy, radiology, HIM, access, documentation and registration', () => {
+    const other = seedTickets.filter((t) => !isLaboratory(t));
+    for (const application of ['Pharmacy', 'Radiology', 'Clinical Documentation', 'Patient Registration', 'EHR'])
+      expect(other.some((t) => t.application === application)).toBe(true);
+    expect(other.some((t) => t.department === 'Health Information Management')).toBe(true);
+    expect(other.some((t) => t.category === 'Access / Security')).toBe(true);
+  });
+
+  it.each([
+    'Instrument Interfaces',
+    'Auto-Verification Rules',
+    'Test Build / Reference Ranges',
+    'Critical Result Notification',
+    'Microbiology Result Reporting',
+    'Result Display / Cumulative View',
+    'Laboratory Order Catalog',
+    'Laboratory Turnaround Time Report',
+    'Outbound Results Interface (ORU^R01)',
+  ])('has an investigated incident in %s', (module) => {
+    expect(seedTickets.some((t) => t.module === module && t.troubleshootingNotes.length > 0)).toBe(true);
+  });
+
+  it('traces an analyzer incident through the middleware and protects downtime results', () => {
+    const t = seedTickets.find((x) => x.module === 'Instrument Interfaces')!;
+    expect(notesOf(t)).toMatch(/middleware/i);
+    expect(notesOf(t)).toMatch(/manual/i);
+    expect(t.validationPerformed).toBeTruthy();
+  });
+
+  it('documents a corrected result that did not reach the EHR, with its validation', () => {
+    const t = seedTickets.find((x) => /corrected/i.test(x.rootCause ?? ''));
+    expect(t?.validationPerformed).toBeTruthy();
+  });
+
+  it('ties a unit change to its terminology consequence', () => {
+    expect(seedTickets.some((t) => /UCUM/.test(notesOf(t)) && /LOINC/.test(notesOf(t)))).toBe(true);
+  });
+
+  it('spreads laboratory work across several analysts', () => {
+    const owners = new Set(seedTickets.filter(isLaboratory).map((t) => t.assignedAnalystId).filter(Boolean));
+    expect(owners.size).toBeGreaterThanOrEqual(4);
+  });
+});
+
 describe('seed builder escalation rules', () => {
   const base: TicketSeed = {
     id: 'INC-1900',

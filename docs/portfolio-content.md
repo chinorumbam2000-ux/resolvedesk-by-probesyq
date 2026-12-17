@@ -57,8 +57,10 @@ Analysts triage, assign and investigate it, escalate to the Interface, Infrastru
 when needed, and resolve it only after documenting the root cause, corrective action and validation. A
 resolved ticket is reviewed before it is closed.
 
-The 24 scenarios are realistic and synthetic: failed HL7 ORU result delivery, pathology report filing,
-auto-verification rules, access and configuration problems.
+The 24 scenarios are realistic and synthetic. About 60% involve laboratory systems: analyzer and middleware
+failures, auto-verification, reference ranges, corrected results, critical-result alerts, units and LOINC
+mapping, turnaround time and failed HL7 result delivery. The rest cover pharmacy, radiology, registration,
+documentation and access.
 
 It is a working full-stack application: React and TypeScript, a Fastify API and PostgreSQL, with
 authentication, role-based access, an audit history and protection against conflicting updates. A public
@@ -89,6 +91,9 @@ incident). Further images: see [Recommended screenshots](#recommended-screenshot
   and the workaround or downtime procedure in use.
 - **Interoperability support:** HL7 and interface incidents such as failed ORU result delivery, interface
   queue review, escalation to the Interface Team and confirmation that results reached the EHR.
+- **Laboratory systems support:** analyzer-to-middleware-to-LIS failures and downtime reconciliation,
+  auto-verification, reference ranges, corrected results that did not reach the EHR, critical-result alerts,
+  unit and LOINC mapping, and turnaround time analyzed stage by stage.
 - **Root cause and validation discipline:** a ticket cannot be resolved without a root cause, corrective
   action and the validation performed; closure is a separate review step.
 - **Application operations concepts:** sign-in with server-side sessions, role-based access enforced by the
@@ -211,7 +216,7 @@ React · TypeScript · Fastify · PostgreSQL · REST API · RBAC · Server-side 
 - Server-side authorization on every API request, with sessions in HttpOnly cookies and scrypt password
   hashing.
 - Optimistic concurrency: a change based on an outdated view of a ticket is refused with an explanation.
-- Over 900 automated tests (752 unit tests and 172 PostgreSQL integration tests) in the repository.
+- Over 900 automated tests (768 unit tests and 172 PostgreSQL integration tests) in the repository.
 - A static recruiter demo, deployed by GitHub Actions on every push at no hosting cost.
 
 ## Positioning alongside Signal by ProbeSyQ

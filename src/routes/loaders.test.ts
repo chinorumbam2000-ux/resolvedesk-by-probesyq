@@ -74,7 +74,7 @@ describe('detail helpers', () => {
   });
 
   it('counts active tickets per analyst for assignment decisions', () => {
-    expect(countActiveByAnalyst(seedTickets)).toEqual({ 'AN-101': 3, 'AN-102': 2, 'AN-103': 2, 'AN-104': 2, 'AN-106': 3 });
+    expect(countActiveByAnalyst(seedTickets)).toEqual({ 'AN-101': 2, 'AN-102': 2, 'AN-103': 3, 'AN-104': 2, 'AN-105': 1, 'AN-106': 2 });
   });
 });
 

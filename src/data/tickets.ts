@@ -181,7 +181,7 @@ const seeds: TicketSeed[] = [
   // -------------------------------------------------------------------------
   {
     id: 'INC-1003',
-    title: 'Incorrect alkaline phosphatase reference range displayed for pediatric patients',
+    title: 'Pediatric alkaline phosphatase range error and corrected results missing from EHR',
     description:
       'Alkaline phosphatase results for pediatric patients are displaying the adult reference range and are flagged High when values are normal for age. Several results reviewed in clinic this afternoon were affected. Concern for unnecessary follow-up testing.',
     requester: 'Dr. Tsitsi Chiweshe',
@@ -217,15 +217,83 @@ const seeds: TicketSeed[] = [
         by: RUTENDO,
         title: 'Impact assessed',
         detail:
-          '37 pediatric alkaline phosphatase results verified since 12/01 displayed the adult range. Laboratory medical director notified and approved the interim result comment.',
+          '37 pediatric alkaline phosphatase results verified since 12/01 displayed the adult range and an incorrect High flag. The laboratory medical director approved the interim result comment and asked for corrected reports once the build is fixed.',
       },
       {
-        at: '2026-12-04 16:45',
+        at: '2026-12-04 18:45',
         kind: 'note',
         by: RUTENDO,
-        title: 'Corrected build prepared in TEST',
+        title: 'Range build corrected',
         detail:
-          'Pediatric age bands rebuilt in the TEST environment from the approved range table. Validation across all age bands scheduled with chemistry for the morning of 12/05.',
+          'Pediatric age bands rebuilt from the approved range table and validated by chemistry with synthetic specimens in TEST. Migrated to production at 18:30 under an emergency change approved by the laboratory medical director.',
+      },
+      {
+        at: '2026-12-04 19:30',
+        kind: 'note',
+        by: RUTENDO,
+        title: 'Corrected reports released',
+        detail:
+          'The 37 affected results were re-released from the LIS as corrected reports with the age-appropriate range and flag and the standard correction comment. The LIS shows each one as Corrected.',
+      },
+      {
+        at: '2026-12-04 19:50',
+        kind: 'note',
+        by: RUTENDO,
+        title: 'Corrections not visible in the EHR',
+        detail:
+          'Spot-checked five corrected results in the EHR. All still show the original adult range and High flag, with no corrected indicator. The problem is now downstream of the LIS.',
+      },
+      { at: '2026-12-04 19:55', kind: 'assign', analystId: TADIWA, by: RUTENDO },
+      {
+        at: '2026-12-04 20:15',
+        kind: 'note',
+        by: TADIWA,
+        title: 'Interface engine reviewed',
+        detail:
+          'The 37 corrected ORU^R01 messages reached the interface engine at 19:31 with result status C (corrected) in OBX-11 and were marked Filtered instead of being sent. The outbound route to the EHR passes only final (F) and preliminary (P) results. The status filter was added during channel maintenance on 11/26 and left out corrected results.',
+      },
+      {
+        at: '2026-12-04 20:40',
+        kind: 'note',
+        by: TADIWA,
+        title: 'Scope of filtered corrections',
+        detail:
+          'Interface engine history shows 11 more corrected results from chemistry and hematology filtered since 11/26. The laboratory confirmed each correction had been communicated to the ordering provider under its result-correction procedure, but the EHR still showed the original values.',
+      },
+      {
+        at: '2026-12-04 21:10',
+        kind: 'note',
+        by: TADIWA,
+        title: 'Route corrected and messages resubmitted',
+        detail:
+          'Route filter changed to pass corrected (C) results under an emergency change. The 48 filtered messages were resubmitted in their original order; the EHR returned application accept acknowledgments (AA) for all 48.',
+      },
+      {
+        at: '2026-12-04 21:35',
+        kind: 'note',
+        by: TADIWA,
+        title: 'EHR display checked',
+        detail:
+          'Sampled 12 of the 48 results in the EHR, including five pediatric alkaline phosphatase results. Each shows the corrected value or range, the corrected indicator and the correction comment, and the original result is kept in the result history.',
+      },
+      {
+        at: '2026-12-05 07:30',
+        kind: 'note',
+        by: TADIWA,
+        title: 'Clinic confirmation',
+        detail: 'Dr. Chiweshe reviewed corrected results for three of her clinic patients in the EHR; each shows the age-appropriate range and flag.',
+      },
+      {
+        at: '2026-12-05 07:40',
+        kind: 'resolve',
+        by: TADIWA,
+        validatedAt: '2026-12-05 07:30',
+        rootCause:
+          'Two linked faults. The 12/01 reference-range rebuild for a new reagent lot left out the pediatric age bands, so pediatric results were flagged against the adult range. When the laboratory issued corrected reports, a status filter added to the outbound result route on 11/26 passed only final and preliminary results, so corrected (C) results stopped at the interface engine and never replaced the originals in the EHR.',
+        resolutionSummary:
+          'Restored the pediatric age bands from the approved range table and released corrected reports for the 37 affected results. Changed the outbound route filter to pass corrected results and resubmitted all 48 corrections filtered since 11/26. Added corrected-result delivery to the interface change checklist and to the LIS post-change validation steps.',
+        validationPerformed:
+          'Chemistry resulted synthetic specimens for each pediatric age band and confirmed the range and flag. Sampled 12 of the 48 resubmitted corrections in the EHR: each displayed the corrected result with the original kept in history. A synthetic corrected result sent end to end reached the EHR within one minute. The requesting pediatrician confirmed the corrected results in the EHR.',
       },
     ],
   },
@@ -397,9 +465,9 @@ const seeds: TicketSeed[] = [
   // -------------------------------------------------------------------------
   {
     id: 'INC-1006',
-    title: 'Clinician unable to place Hemoglobin A1c order from clinic visit',
+    title: 'New in-house IGF-1 assay cannot be ordered from clinic visits',
     description:
-      "When ordering Hemoglobin A1c during an outpatient visit, the order displays 'This orderable is not available for the current encounter type' and cannot be signed. Other laboratory orders work normally. Started this week and affects at least two endocrinology providers.",
+      "Since the laboratory brought insulin-like growth factor 1 (IGF-1) testing in-house on 12/01, providers cannot find the new test in clinic order search. Searching 'IGF-1' returns only the old reference-laboratory test, which displays 'This orderable is no longer available' and cannot be signed. Affects every endocrinology provider this week.",
     requester: 'Dr. Takudzwa Muchengeti',
     requesterRole: 'Endocrinologist',
     department: 'Outpatient Clinic',
@@ -410,11 +478,31 @@ const seeds: TicketSeed[] = [
     impact: {
       scope: 'Multiple Users',
       patientCareImpact: false,
-      description: 'Providers cannot order Hemoglobin A1c electronically from clinic visits.',
-      workaround: 'Providers using a paper laboratory requisition, which adds manual steps and transcription risk.',
+      description:
+        'Providers cannot order IGF-1 electronically from clinic visits. Paper orders are being sent to the reference laboratory for a test the laboratory now performs in-house.',
+      workaround:
+        'Providers using a paper requisition; laboratory client services entering each order in the LIS against the new in-house test.',
     },
     createdAt: '2026-12-04 16:05',
-    steps: [{ at: '2026-12-04 16:30', kind: 'assign', analystId: TENDAI, by: TADIWA }],
+    steps: [
+      { at: '2026-12-04 16:30', kind: 'assign', analystId: TENDAI, by: TADIWA },
+      {
+        at: '2026-12-04 17:10',
+        kind: 'note',
+        by: TENDAI,
+        title: 'Compendium chain checked',
+        detail:
+          'LIS: the new IGF-1 test has been active since 12/01 and results normally. Order interface: the new EHR orderable is mapped to the LIS test code. EHR: the new orderable was released only to the inpatient order catalog. The clinic catalog and the endocrinology preference list still point to the reference-laboratory orderable, which was inactivated on 12/01.',
+      },
+      {
+        at: '2026-12-04 17:35',
+        kind: 'note',
+        by: TENDAI,
+        title: 'Change request drafted',
+        detail:
+          'Drafted a build request to release the new orderable to the clinic catalog, replace the old test on the endocrinology preference list and point searches for the old name to the new test. Checking the other two tests moved in-house on 12/01 for the same gap before submitting.',
+      },
+    ],
   },
   // -------------------------------------------------------------------------
   {
@@ -547,40 +635,66 @@ const seeds: TicketSeed[] = [
   // -------------------------------------------------------------------------
   {
     id: 'INC-1009',
-    title: 'Float pool nurse requests Labor & Delivery documentation access',
+    title: 'Urine albumin trend shows a tenfold jump after chemistry unit change',
     description:
-      'I have completed Labor & Delivery cross-training and am scheduled to float to L&D starting 12/14. My current role does not include L&D flowsheets or the delivery summary. Requesting access before my first scheduled shift.',
-    requester: 'Rudo Shumba',
-    requesterRole: 'Float Pool Registered Nurse',
-    department: 'Nursing',
-    application: 'User Access',
-    module: 'EHR Role-Based Security',
-    category: 'Access / Security',
-    priority: 'Low',
+      "Diabetes clinic staff report that urine albumin results since 12/01 look about ten times higher than each patient's earlier results on the EHR trend graph, although the patients are stable. The monthly diabetes quality report also shows a sudden rise in abnormal urine albumin results for December.",
+    requester: 'Nyarai Mupfumi',
+    requesterRole: 'Diabetes Program Nurse Coordinator',
+    department: 'Outpatient Clinic',
+    application: 'Laboratory Results',
+    module: 'Result Display / Cumulative View',
+    category: 'Configuration',
+    priority: 'Medium',
     impact: {
-      scope: 'Single User',
-      patientCareImpact: false,
-      description: "No current impact. Access is needed before the employee's first L&D shift on 12/14.",
-      workaround: null,
+      scope: 'Multiple Departments',
+      patientCareImpact: true,
+      description:
+        'New and earlier urine albumin results appear on one trend line and in one cumulative-view column, so a stable patient can look markedly worse. Diabetes program quality figures are overstated until the data is corrected.',
+      workaround:
+        'Laboratory adding a result comment that urine albumin is reported in mg/L from 12/01; clinic staff asked to compare units before trending results.',
     },
-    createdAt: '2026-12-02 11:20',
+    createdAt: '2026-12-03 10:05',
     steps: [
-      { at: '2026-12-02 13:05', kind: 'assign', analystId: SIMBARASHE, by: TADIWA },
-      { at: '2026-12-02 13:20', kind: 'status', to: 'In Progress', by: SIMBARASHE },
+      { at: '2026-12-03 10:20', kind: 'assign', analystId: FARAI, by: TADIWA },
+      { at: '2026-12-03 10:25', kind: 'status', to: 'In Progress', by: FARAI },
       {
-        at: '2026-12-02 13:30',
+        at: '2026-12-03 10:50',
         kind: 'note',
-        by: SIMBARASHE,
-        title: 'Access request reviewed',
+        by: FARAI,
+        title: 'LIS build reviewed',
         detail:
-          "Requested role 'RN – Labor & Delivery (Float)' requires L&D nurse manager approval and confirmation of completed cross-training competencies.",
+          'Urine albumin moved to the new chemistry analyzer on 12/01 and now reports in mg/L instead of mg/dL, with an updated reference range. The local test code was kept, so new and earlier results share one result code.',
       },
       {
-        at: '2026-12-02 13:34',
+        at: '2026-12-03 11:15',
+        kind: 'note',
+        by: FARAI,
+        title: 'Result messages reviewed',
+        detail:
+          'Outbound ORU^R01 messages are correct: OBX-6 carries the UCUM unit mg/L and OBX-7 the new range. The LOINC code in OBX-3 is unchanged, as expected, because LOINC identifies what is measured (a mass concentration), not the unit scale.',
+      },
+      {
+        at: '2026-12-03 11:40',
+        kind: 'note',
+        by: FARAI,
+        title: 'EHR and quality extract reviewed',
+        detail:
+          'The EHR files results by local code, so the trend graph and cumulative view plot mg/L values in the same series as earlier mg/dL values without conversion. The diabetes quality extract groups results by LOINC code and ignores the unit, so December values count ten times higher.',
+      },
+      {
+        at: '2026-12-03 13:30',
+        kind: 'note',
+        by: FARAI,
+        title: 'Options reviewed with the laboratory',
+        detail:
+          'Option A: a new local result code for mg/L results, so the EHR keeps separate series. Option B: keep one code and convert earlier mg/dL values. Either way, the quality extract owner will normalize on the OBX-6 unit. The laboratory medical director prefers Option A, which needs governance approval because health-maintenance rules reference the current code.',
+      },
+      {
+        at: '2026-12-03 13:45',
         kind: 'status',
         to: 'Pending',
-        by: SIMBARASHE,
-        reason: 'awaiting L&D nurse manager approval',
+        by: FARAI,
+        reason: 'awaiting Clinical Informatics Governance decision on the result code change',
       },
     ],
   },
@@ -864,75 +978,92 @@ const seeds: TicketSeed[] = [
   // -------------------------------------------------------------------------
   {
     id: 'INC-1015',
-    title: 'Fall-risk section missing from nursing admission assessment',
+    title: 'Hematology analyzer results not reaching the LIS after middleware update',
     description:
-      'Since the admission assessment update on 11/10, the fall-risk screening section does not appear for patients admitted to 4 West. Other units see it normally. Nurses are using a separate form, so the screening does not flow into the care plan.',
-    requester: 'Ruvimbo Tshuma',
-    requesterRole: 'Nurse Manager, 4 West Medical-Surgical',
-    department: 'Nursing',
-    application: 'Clinical Documentation',
-    module: 'Nursing Admission Assessment',
-    category: 'Configuration',
-    priority: 'Medium',
+      'Since about 02:15, CBC results from both hematology analyzers are not appearing in the LIS pending-verification list. The analyzers show the results as sent and are running normally. STAT CBCs from the ED and ICU are waiting for results.',
+    requester: 'Kudakwashe Marange',
+    requesterRole: 'Night Shift Hematology Lead Technologist',
+    department: 'Laboratory',
+    application: 'LIS',
+    module: 'Instrument Interfaces',
+    category: 'LIS',
+    priority: 'High',
     impact: {
-      scope: 'Single Department',
+      scope: 'Multiple Departments',
       patientCareImpact: true,
       description:
-        'Fall-risk screening is not captured in the admission assessment on one unit, so fall-prevention interventions are not added to the care plan automatically.',
-      workaround: 'Nurses completing the standalone fall-risk form and adding interventions to the care plan manually.',
+        'No automated hematology results are reaching the LIS, so CBC results for the ED, ICU and inpatient units are delayed.',
+      workaround:
+        'Hematology downtime procedure: STAT CBCs resulted by manual entry from analyzer printouts, with a second technologist checking each entry; routine work held.',
     },
-    createdAt: '2026-11-12 08:30',
+    createdAt: '2026-11-20 02:40',
     steps: [
-      { at: '2026-11-12 08:52', kind: 'assign', analystId: TINASHE, by: TADIWA },
-      { at: '2026-11-12 09:05', kind: 'status', to: 'In Progress', by: TINASHE },
+      { at: '2026-11-20 02:48', kind: 'assign', analystId: RUTENDO },
+      { at: '2026-11-20 02:50', kind: 'status', to: 'In Progress', by: RUTENDO },
       {
-        at: '2026-11-12 09:40',
-        kind: 'note',
-        by: TINASHE,
-        title: 'Issue reproduced',
-        detail: 'Reproduced for a 4 West admission in a read-only view. Section displays for other medical-surgical units.',
+        at: '2026-11-20 02:55',
+        kind: 'priority',
+        to: 'Critical',
+        by: RUTENDO,
+        reason: 'All automated hematology results have stopped; ED and ICU STAT CBCs are affected.',
       },
       {
-        at: '2026-11-12 10:15',
+        at: '2026-11-20 03:05',
         kind: 'note',
-        by: TINASHE,
-        title: 'Display rule reviewed',
+        by: RUTENDO,
+        title: 'Analyzer to middleware checked',
         detail:
-          "The section's display rule is limited to a list of inpatient unit codes copied from the previous form version. It still lists 4 West's retired unit code, not the code assigned after the unit renumbering.",
+          "Both analyzers show results sent and acknowledged by the middleware. The middleware has received 142 results since 02:12, all in status 'Pending host send'. Analyzer to middleware is working; middleware to LIS is not.",
       },
       {
-        at: '2026-11-12 14:30',
+        at: '2026-11-20 03:20',
         kind: 'note',
-        by: TINASHE,
-        title: 'Correction built and tested',
+        by: RUTENDO,
+        title: 'Middleware to LIS connection reviewed',
         detail:
-          'Display rule updated in TEST with the current 4 West unit code; section displays and interventions populate the care plan. Approved for the evening build migration.',
+          "A middleware software update was installed at 02:00 in the scheduled window. The update replaced the middleware's LIS host connection settings with vendor defaults, so its connections to the LIS instrument-interface listener are refused.",
       },
       {
-        at: '2026-11-13 07:45',
+        at: '2026-11-20 03:25',
         kind: 'note',
-        by: TINASHE,
-        title: 'Post-migration check completed',
+        by: RUTENDO,
+        title: 'Downtime results protected',
         detail:
-          'After migration, two 4 West nurses completed admission assessments on synthetic test patients; the section displayed and interventions populated the care plan.',
+          'The night lead started the hematology downtime procedure at 02:45; 21 STAT CBCs have been resulted by manual entry. Agreed that queued instrument results for those accessions will be held for comparison, not filed automatically, so verified manual results are not overwritten or duplicated.',
       },
       {
-        at: '2026-11-13 08:00',
+        at: '2026-11-20 03:40',
+        kind: 'note',
+        by: RUTENDO,
+        title: 'Host connection restored',
+        detail:
+          'Host connection settings restored from the pre-update configuration backup with the middleware vendor. The connection to the LIS is established, and a single test accession filed correctly before the queue was released.',
+      },
+      {
+        at: '2026-11-20 03:55',
+        kind: 'note',
+        by: RUTENDO,
+        title: 'Queue released in a controlled order',
+        detail:
+          'Released the 121 queued results for accessions not resulted manually; all filed to the LIS pending-verification list. Technologists compared the 21 held instrument results with the manual entries; all matched, so the held results were discarded in the middleware and no corrected reports were needed.',
+      },
+      {
+        at: '2026-11-20 04:20',
         kind: 'resolve',
-        by: TINASHE,
-        validatedAt: '2026-11-13 07:45',
+        by: RUTENDO,
+        validatedAt: '2026-11-20 04:10',
         rootCause:
-          "The fall-risk section's display rule referenced a retired unit code for 4 West. The rule was copied forward when the admission assessment was updated, hiding the section for that unit.",
+          "The 02:00 middleware software update replaced the middleware's LIS host connection settings with vendor defaults. The middleware kept receiving results from both analyzers but could not send them to the LIS, so results queued in the middleware.",
         resolutionSummary:
-          'Updated the display rule to the current 4 West unit code and migrated the change through the standard build process. Reviewed the other display rules on the form for retired unit codes; none found.',
+          'Restored the host connection settings from the pre-update backup, released 121 queued results to the LIS and reconciled 21 manually entered STAT results against the held instrument results (all matched; no corrections needed). The middleware vendor documented the settings reset, and a host connection check was added to the post-update checklist.',
         validationPerformed:
-          'Tested in TEST and production with synthetic test patients. Two 4 West nurses confirmed the section displays and interventions populate the care plan. Nurse manager confirmed the standalone form can be retired.',
+          'Ran controls and synthetic test specimens on both analyzers; results reached the LIS pending-verification list with matching values and flags. Confirmed the middleware queue was empty and no accession had two result versions. The night lead confirmed normal hematology workflow and ended the downtime procedure at 04:10.',
       },
       {
-        at: '2026-11-14 10:00',
+        at: '2026-11-20 10:00',
         kind: 'close',
-        by: TINASHE,
-        comment: 'nurse manager confirmed resolution',
+        by: RUTENDO,
+        comment: 'hematology supervisor reviewed the downtime reconciliation',
       },
     ],
   },
@@ -1049,9 +1180,9 @@ const seeds: TicketSeed[] = [
   // -------------------------------------------------------------------------
   {
     id: 'INC-1018',
-    title: 'Daily laboratory turnaround-time report missing Emergency Department orders',
+    title: 'Emergency Department troponin turnaround rising on laboratory TAT report',
     description:
-      'The daily laboratory turnaround-time report has not included any Emergency Department orders since 11/30. Inpatient and outpatient data look complete. The report is used for the weekly ED turnaround review with ED leadership.',
+      'The daily laboratory turnaround-time report shows order-to-result time for ED troponin rising by about 20 minutes since 11/30, while other ED chemistry tests are unchanged. ED leadership asked for the weekly turnaround review whether the delay is in the laboratory, the analyzers or the EHR.',
     requester: 'Blessing Chigumba',
     requesterRole: 'Laboratory Operations Manager',
     department: 'Laboratory',
@@ -1061,10 +1192,9 @@ const seeds: TicketSeed[] = [
     priority: 'Low',
     impact: {
       scope: 'Single Department',
-      patientCareImpact: false,
-      description:
-        'Laboratory leadership cannot review ED turnaround times for the weekly operations meeting. No impact on result delivery.',
-      workaround: 'Analyst can run an ad hoc ED turnaround extract on request.',
+      patientCareImpact: true,
+      description: 'ED troponin results are reaching ED clinicians later than before, which can delay decisions for chest-pain patients.',
+      workaround: 'Chemistry processing every ED troponin specimen as STAT on receipt, whatever priority the LIS shows.',
     },
     createdAt: '2026-12-02 15:10',
     steps: [
@@ -1074,17 +1204,40 @@ const seeds: TicketSeed[] = [
         at: '2026-12-03 10:20',
         kind: 'note',
         by: TINASHE,
-        title: 'Report logic reviewed',
+        title: 'Turnaround split by stage',
         detail:
-          "Report selects ED orders by patient location code. The 11/30 ED location restructure added 'ED-ARRV' and three treatment-zone codes; the report filter still lists only the retired codes.",
+          'Compared ED troponin timestamps for 11/23–11/29 and 11/30–12/02, stage by stage: order to collection, collection to laboratory receipt, receipt to analyzer result, result to verification, verification to interface send, and interface send to EHR filing. Only receipt to result increased. The interface and EHR filing stages take under a minute in both periods.',
+      },
+      {
+        at: '2026-12-03 11:05',
+        kind: 'note',
+        by: TINASHE,
+        title: 'Specimen priority checked',
+        detail:
+          'Troponins ordered from the new ED chest-pain order panel (live 11/30) arrive in the LIS as Routine and wait in the routine queue on the chemistry line. Troponins ordered on their own still arrive as STAT.',
+      },
+      {
+        at: '2026-12-03 11:20',
+        kind: 'priority',
+        to: 'High',
+        by: TINASHE,
+        reason: 'ED troponins from the new order panel are being processed as routine work; ED leadership and the laboratory director informed.',
+      },
+      {
+        at: '2026-12-03 11:50',
+        kind: 'note',
+        by: TINASHE,
+        title: 'Order message reviewed with the interface team',
+        detail:
+          'The new panel sends priority code A (ASAP) in the order message. The inbound order interface translates only S (STAT) and R (Routine) and treats any other code as Routine. Interim: chemistry processing all ED troponins as STAT on receipt.',
       },
       {
         at: '2026-12-04 11:00',
         kind: 'note',
         by: TINASHE,
-        title: 'Updated report in testing',
+        title: 'Priority translation in testing',
         detail:
-          "Filter changed to use the 'All ED locations' grouping instead of individual codes. Comparing test output against a manual extract for 11/30–12/03.",
+          'The interface team added A to the STAT translation in TEST, and synthetic orders from the panel now arrive in the TEST LIS as STAT. ED informatics is reviewing whether the panel should send S instead.',
       },
     ],
   },
@@ -1113,23 +1266,61 @@ const seeds: TicketSeed[] = [
   // -------------------------------------------------------------------------
   {
     id: 'INC-1020',
-    title: 'Add repeat lactate order to ED sepsis order set',
+    title: 'Critical laboratory results not triggering EHR critical-result alerts',
     description:
-      'Requesting that the ED sepsis order set include a pre-selected repeat lactate, timed 2–4 hours after the initial draw, when the initial lactate is elevated. Physicians currently order the repeat separately and it is sometimes missed during busy shifts.',
+      "An ED physician received the laboratory's phone call for a critical potassium result, but no critical-result alert appeared in the EHR and the result shows only as abnormal. ED nurses report the same for two other critical results this evening.",
     requester: 'Dr. Panashe Rusike',
     requesterRole: 'Emergency Medicine Physician',
     department: 'Emergency Department',
-    application: 'Orders',
-    module: 'Order Sets',
-    category: 'Enhancement Request',
-    priority: 'Low',
+    application: 'Laboratory Results',
+    module: 'Critical Result Notification',
+    category: 'Configuration',
+    priority: 'High',
     impact: {
-      scope: 'Single Department',
-      patientCareImpact: false,
-      description: 'Workflow improvement to support sepsis bundle compliance. No current system defect.',
-      workaround: 'Physicians place the repeat lactate as a separate order.',
+      scope: 'Multiple Departments',
+      patientCareImpact: true,
+      description:
+        "The EHR's critical-result alert is not firing, so clinicians rely only on the laboratory's phone call and may not see a result's critical status when reviewing results.",
+      workaround:
+        'Laboratory phone notification with read-back continues for every critical result. Nursing and medical leadership told that EHR alerts are not firing.',
     },
-    createdAt: '2026-12-04 18:30',
+    createdAt: '2026-12-04 19:45',
+    steps: [
+      { at: '2026-12-04 19:55', kind: 'assign', analystId: TADIWA },
+      { at: '2026-12-04 20:00', kind: 'status', to: 'In Progress', by: TADIWA },
+      {
+        at: '2026-12-04 20:25',
+        kind: 'note',
+        by: TADIWA,
+        title: 'Laboratory side confirmed',
+        detail:
+          'The three results are flagged critical in the LIS, and each phone notification is documented with read-back. The laboratory notification process is working.',
+      },
+      {
+        at: '2026-12-04 20:50',
+        kind: 'note',
+        by: TADIWA,
+        title: 'Result messages compared',
+        detail:
+          'Since the LIS upgrade on 12/03, critical results are sent with abnormal flag HH or LL in OBX-8. Before the upgrade the LIS sent AA for every critical result. The messages are valid HL7, and the change is listed in the upgrade release notes.',
+      },
+      {
+        at: '2026-12-04 21:15',
+        kind: 'note',
+        by: TADIWA,
+        title: 'EHR alert rule reviewed',
+        detail:
+          'The EHR critical-result alert rule fires only on AA. Results flagged HH or LL file normally and display as abnormal, but no alert is created. 29 critical results since 12/03 were affected; the laboratory call log shows a documented phone notification for each.',
+      },
+      {
+        at: '2026-12-05 06:40',
+        kind: 'note',
+        by: TADIWA,
+        title: 'Rule change in testing',
+        detail:
+          'Alert rule updated in TEST to fire on AA, HH and LL. Synthetic critical results with each flag created alerts for the ordering provider and the assigned nurse. Emergency change requested for 08:30.',
+      },
+    ],
   },
   // -------------------------------------------------------------------------
   {

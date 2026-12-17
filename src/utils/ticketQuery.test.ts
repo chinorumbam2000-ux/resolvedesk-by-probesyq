@@ -33,7 +33,7 @@ describe('filters', () => {
   it('default to all tickets, newest first', () => {
     const all = run('');
     expect(all).toHaveLength(24);
-    expect([all[0].id, all.at(-1)!.id]).toEqual(['INC-1019', 'INC-1015']);
+    expect([all[0].id, all.at(-1)!.id]).toEqual(['INC-1019', 'INC-1001']);
   });
 
   const singleValueCases = [
@@ -57,8 +57,8 @@ describe('filters', () => {
 
   it('supports Unassigned and All unresolved', () => {
     expect(run('analyst=unassigned').every((t) => t.assignedAnalystId === null)).toBe(true);
-    expect(run('analyst=unassigned')).toHaveLength(3);
-    expect(run('status=active')).toHaveLength(15);
+    expect(run('analyst=unassigned')).toHaveLength(2);
+    expect(run('status=active')).toHaveLength(14);
   });
 
   it('accepts display values as well as slugs', () => {
@@ -68,7 +68,7 @@ describe('filters', () => {
   });
 
   it('combine with search (brief example: lab + High + In Progress + Laboratory)', () => {
-    expect(ids(run('search=lab&priority=high&status=in-progress&department=laboratory'))).toEqual(['INC-1022']);
+    expect(ids(run('search=lab&priority=high&status=in-progress&department=laboratory'))).toEqual(['INC-1022', 'INC-1018']);
   });
 });
 
@@ -79,7 +79,7 @@ describe('search', () => {
     ['description', 'endocrinology', (r: Ticket[]) => expect(ids(r)).toEqual(['INC-1006'])],
     ['department', 'health information', (r: Ticket[]) => expect(r).toHaveLength(2)],
     ['module', 'EMPI', (r: Ticket[]) => expect(ids(r)).toEqual(['INC-1004'])],
-    ['category', 'enhancement', (r: Ticket[]) => expect(ids(r).sort()).toEqual(['INC-1010', 'INC-1020'])],
+    ['category', 'enhancement', (r: Ticket[]) => expect(ids(r)).toEqual(['INC-1010'])],
     ['assigned analyst', 'farai', (r: Ticket[]) => expect(r.every((t) => t.assignedAnalystId === 'AN-103')).toBe(true)],
   ])('matches %s case-insensitively', (_, term, check) => check(run(`search=${encodeURIComponent(term)}`)));
 
@@ -106,14 +106,14 @@ describe('sorting', () => {
   it('ticket ID, created date, and title', () => {
     expect(ids(run('sort=id'))).toEqual(ids(seedTickets));
     expect(run('sort=id&dir=desc')[0].id).toBe('INC-1024');
-    expect(run('sort=created&dir=asc')[0].id).toBe('INC-1015');
+    expect(run('sort=created&dir=asc')[0].id).toBe('INC-1001');
     const titles = run('sort=title').map((t) => t.title);
     expect(titles).toEqual([...titles].sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' })));
   });
 
   it('analyst: unassigned tickets always last', () => {
-    expect(run('sort=analyst').slice(-3).every((t) => t.assignedAnalystId === null)).toBe(true);
-    expect(run('sort=analyst&dir=desc').slice(-3).every((t) => t.assignedAnalystId === null)).toBe(true);
+    expect(run('sort=analyst').slice(-2).every((t) => t.assignedAnalystId === null)).toBe(true);
+    expect(run('sort=analyst&dir=desc').slice(-2).every((t) => t.assignedAnalystId === null)).toBe(true);
   });
 });
 

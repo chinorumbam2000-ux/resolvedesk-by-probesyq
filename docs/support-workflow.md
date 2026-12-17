@@ -74,6 +74,23 @@ and give the next analyst, or a reviewer, the full trail.
 Every status change, such as moving a ticket to **Pending** while waiting on someone else, requires a reason,
 which is recorded in the history.
 
+### Following the problem across systems
+
+Most clinical-system problems are found by checking each system a result or order passes through and finding
+where the expected state stops. The synthetic incidents show this pattern:
+
+| Ticket | Where the analyst looked | What the comparison showed |
+| --- | --- | --- |
+| INC-1015 | Analyzer, middleware, LIS | The analyzers had sent results and the middleware held them; the middleware's LIS connection had been reset by an update. Results entered by hand during downtime were compared before the queue was released, so none were duplicated. |
+| INC-1003 | LIS, interface engine, EHR | Corrected results were right in the LIS but stopped at the interface engine, where a route filter passed only final and preliminary results. |
+| INC-1020 | LIS, result message, EHR alert rule | The laboratory had phoned every critical result; after an LIS upgrade the message carried HH and LL flags, and the EHR alert rule matched only AA. |
+| INC-1009 | LIS build, result message, EHR, quality extract | A unit change on a reused result code mixed mg/dL and mg/L values in EHR trends; the LOINC code was rightly unchanged, so a report that grouped by LOINC without units overstated results. |
+| INC-1018 | Turnaround split by stage | Analyzer, interface and EHR filing times were unchanged; the delay was specimens arriving as Routine because the order interface did not translate the ASAP priority code. |
+| INC-1006 | LIS test, order interface map, EHR catalog | A new in-house assay was built and mapped but released only to the inpatient order catalog. |
+
+ResolveDesk records this work. It does not connect to analyzers, middleware, an LIS, an EHR or an interface
+engine, and it does not send or receive HL7 messages.
+
 ## 4. Escalation and return
 
 Some problems sit outside the application analyst's reach. ResolveDesk escalates to:
@@ -118,6 +135,7 @@ one transaction: either all of them are saved, or none.
 
 In clinical systems a change that *should* fix a problem is not the same as a problem that *is* fixed. A
 corrected provider cross-reference does not help until the held result messages are resent and accepted. A
+corrected laboratory result is not corrected for the clinician until the EHR shows it. A
 security-role change is not done until the user can actually sign in and sees only what they should. A
 display-rule correction may fix one form and break another. Results, orders and documentation that clinicians
 rely on are downstream of these systems, so an unverified "fix" can leave a patient-care risk in place while

@@ -161,18 +161,18 @@ const ids = (tickets: { id: string }[]) => tickets.map((t) => t.id);
 describe('analyst actions through the service', () => {
   it('works a New ticket: assign, open, start, document — and keeps it for the next session', async () => {
     const service = session();
-    await service.assignTicket('INC-1020', { analystId: 'AN-101' });
-    await service.updateTicketStatus('INC-1020', { status: 'Open', reason: 'Ticket reviewed and accepted by LIS support.' });
-    await service.updateTicketStatus('inc-1020', { status: 'In Progress', reason: REASON });
-    const ticket = await service.addInvestigationNote('INC-1020', {
+    await service.assignTicket('INC-1023', { analystId: 'AN-101' });
+    await service.updateTicketStatus('INC-1023', { status: 'Open', reason: 'Ticket reviewed and accepted by LIS support.' });
+    await service.updateTicketStatus('inc-1023', { status: 'In Progress', reason: REASON });
+    const ticket = await service.addInvestigationNote('INC-1023', {
       title: 'LIS result verified',
       details: 'Result confirmed as Final in the LIS; not yet visible in the receiving EHR.',
     });
     expect(ticket).toMatchObject({ status: 'In Progress', assignedAnalystId: 'AN-101', updatedAt: NOW.toISOString() });
     expect(ticket.activityTimeline.slice(-4).map((e) => e.type)).toEqual(['assigned', 'status_changed', 'status_changed', 'note_added']);
 
-    expect(await session().getTicketById('INC-1020')).toEqual(ticket);
-    const { rows } = await db.query(`SELECT version FROM tickets WHERE id = 'INC-1020'`);
+    expect(await session().getTicketById('INC-1023')).toEqual(ticket);
+    const { rows } = await db.query(`SELECT version FROM tickets WHERE id = 'INC-1023'`);
     expect(rows[0].version).toBe(5); // seeded at 1, four saved changes
   });
 
@@ -228,42 +228,42 @@ describe('analyst actions through the service', () => {
     stack.jar.set('resolvedesk_session', 's'.repeat(43));
     const offline = asAnalyst(stack.service);
     await expect(offline.listTickets()).rejects.toBeInstanceOf(TicketServiceUnavailableError);
-    await expect(offline.updateTicketPriority('INC-1020', { priority: 'Low', reason: REASON, basedOn: 'INC-1020-E01' })).rejects.toBeInstanceOf(
+    await expect(offline.updateTicketPriority('INC-1023', { priority: 'Low', reason: REASON, basedOn: 'INC-1023-E01' })).rejects.toBeInstanceOf(
       TicketServiceUnavailableError,
     );
     await expect(offline.createTicket(VALID_DRAFT)).rejects.toBeInstanceOf(TicketServiceUnavailableError);
     await unreachable.end();
-    expect((await session().getTicketById('INC-1020'))!.priority).toBe(seedTickets.find((t) => t.id === 'INC-1020')!.priority);
+    expect((await session().getTicketById('INC-1023'))!.priority).toBe(seedTickets.find((t) => t.id === 'INC-1023')!.priority);
   });
 });
 
 describe('analyst actions in the queue and dashboard', () => {
   it('move a ticket between filters (status, analyst, unassigned, priority)', async () => {
     const service = session();
-    expect(ids(await queue(service, 'analyst=unassigned'))).toContain('INC-1020');
+    expect(ids(await queue(service, 'analyst=unassigned'))).toContain('INC-1023');
 
-    await service.assignTicket('INC-1020', { analystId: 'AN-101' });
-    await service.updateTicketStatus('INC-1020', { status: 'Open', reason: REASON });
-    await service.updateTicketStatus('INC-1020', { status: 'In Progress', reason: REASON });
-    await service.updateTicketPriority('INC-1020', { priority: 'Critical', reason: 'Impact confirmed across the laboratory.' });
+    await service.assignTicket('INC-1023', { analystId: 'AN-101' });
+    await service.updateTicketStatus('INC-1023', { status: 'Open', reason: REASON });
+    await service.updateTicketStatus('INC-1023', { status: 'In Progress', reason: REASON });
+    await service.updateTicketPriority('INC-1023', { priority: 'Critical', reason: 'Impact confirmed across the laboratory.' });
 
-    expect(ids(await queue(service, 'analyst=unassigned'))).not.toContain('INC-1020');
-    expect(ids(await queue(service, 'status=in-progress'))).toContain('INC-1020');
-    expect(ids(await queue(service, 'status=new'))).not.toContain('INC-1020');
-    expect(ids(await queue(service, 'analyst=an-101'))).toContain('INC-1020');
-    expect(ids(await queue(service, 'priority=critical'))).toContain('INC-1020');
-    expect(ids(await queue(service, 'search=rutendo moyo'))).toContain('INC-1020');
+    expect(ids(await queue(service, 'analyst=unassigned'))).not.toContain('INC-1023');
+    expect(ids(await queue(service, 'status=in-progress'))).toContain('INC-1023');
+    expect(ids(await queue(service, 'status=new'))).not.toContain('INC-1023');
+    expect(ids(await queue(service, 'analyst=an-101'))).toContain('INC-1023');
+    expect(ids(await queue(service, 'priority=critical'))).toContain('INC-1023');
+    expect(ids(await queue(service, 'search=rutendo moyo'))).toContain('INC-1023');
     expect((await queue(service, 'sort=priority'))[0].priority).toBe('Critical');
     const byAnalyst = await queue(service, 'sort=analyst');
-    expect(byAnalyst.findIndex((t) => t.id === 'INC-1020')).toBeLessThan(byAnalyst.findIndex((t) => t.assignedAnalystId === null));
+    expect(byAnalyst.findIndex((t) => t.id === 'INC-1023')).toBeLessThan(byAnalyst.findIndex((t) => t.assignedAnalystId === null));
   });
 
   it('update dashboard metrics', async () => {
     const service = session();
     const before = calculateDashboardMetrics(await service.listTickets());
-    await service.assignTicket('INC-1020', { analystId: 'AN-101' });
-    await service.updateTicketStatus('INC-1020', { status: 'Open', reason: REASON });
-    await service.updateTicketStatus('INC-1020', { status: 'In Progress', reason: REASON });
+    await service.assignTicket('INC-1023', { analystId: 'AN-101' });
+    await service.updateTicketStatus('INC-1023', { status: 'Open', reason: REASON });
+    await service.updateTicketStatus('INC-1023', { status: 'In Progress', reason: REASON });
     await service.updateTicketPriority('INC-1013', { priority: 'Critical', reason: 'Department-wide impact confirmed.' });
     const after = calculateDashboardMetrics(await session().listTickets());
 
@@ -323,7 +323,7 @@ describe('escalation through the service', () => {
       () => service.escalateTicket('INC-1013', { ...ESCALATION, notes: 'Too short.' }),
       () => service.escalateTicket('INC-1013', { ...ESCALATION, reference: '<b>' }),
       () => service.escalateTicket('INC-1013', { ...ESCALATION, notes: 'Message for MRN 4417702 failed to cross the interface.' }),
-      () => service.escalateTicket('INC-1020', ESCALATION), // New
+      () => service.escalateTicket('INC-1023', ESCALATION), // New
       () => service.escalateTicket('INC-1012', ESCALATION), // Resolved
       () => service.escalateTicket('INC-1001', ESCALATION), // Closed
       () => service.resumeInvestigation('INC-1013', { escalationId: 'INC-1013-X01', reason: RESUME }), // not escalated
@@ -494,7 +494,7 @@ describe('resolution and closure in the queue and dashboard', () => {
     expect(ids(await queue(service, 'status=resolved'))).toContain('INC-1013');
     expect(ids(await queue(service, 'status=in-progress'))).not.toContain('INC-1013');
     const byStatus = ids(await queue(service, 'sort=status'));
-    expect(byStatus.indexOf('INC-1013')).toBeGreaterThan(byStatus.indexOf('INC-1003')); // after In Progress tickets
+    expect(byStatus.indexOf('INC-1013')).toBeGreaterThan(byStatus.indexOf('INC-1022')); // after In Progress tickets
     expect(ids(await queue(service, 'search=listener was unavailable'))).toEqual([]); // search covers intake fields, not outcomes
 
     await service.closeTicket('INC-1013', { closureNote: CLOSURE });

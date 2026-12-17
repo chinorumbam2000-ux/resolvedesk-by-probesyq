@@ -67,7 +67,8 @@ describe('outcome helpers', () => {
 
   it('finds the recorded validation event, and none for unresolved tickets', () => {
     expect(getValidationEvent(ticket('INC-1001'))?.timestamp).toBe('2026-11-18T09:50:00-05:00');
-    expect(getValidationEvent(ticket('INC-1003'))).toBeUndefined();
+    expect(getValidationEvent(ticket('INC-1003'))?.timestamp).toBe('2026-12-05T07:30:00-05:00');
+    expect(getValidationEvent(ticket('INC-1020'))).toBeUndefined();
   });
 });
 

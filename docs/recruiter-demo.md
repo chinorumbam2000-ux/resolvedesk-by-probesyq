@@ -84,8 +84,18 @@ analyst in the same session.
 3. **INC-1008**: a pathology report ticket escalated to the Interface Team. The visitor finishes it: resume the
    investigation, add a note, resolve it with root cause and validation, and close it.
 
+Other incidents worth opening from the queue:
+
+- **INC-1015**: hematology analyzer results held in the middleware after an update, with downtime results
+  reconciled before the backlog was released.
+- **INC-1003**: a reference-range fix whose corrected results stopped at the interface engine.
+- **INC-1020**: critical results not raising EHR alerts after an LIS upgrade changed its abnormal flags.
+- **INC-1009**: a unit change that mixed values in EHR trends and a quality report (UCUM and LOINC).
+- **INC-1018**: a turnaround-time delay traced stage by stage to an order priority mapping.
+
 ResolveDesk records the support work. It does not process HL7 messages or connect to an LIS, EHR or interface
-engine; those systems in the scenarios are fictional.
+engine; those systems in the scenarios are fictional. The demo has 24 incidents: about 60% involve
+laboratory systems and the rest cover pharmacy, radiology, registration, documentation and access.
 
 ## Routing and base path
 

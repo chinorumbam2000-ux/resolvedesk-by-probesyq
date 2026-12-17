@@ -55,7 +55,7 @@ describe('write endpoints', () => {
   });
 
   it('apply each workflow step at its own endpoint', async () => {
-    const response = await post('/api/tickets/INC-1020/assignment', { analystId: 'AN-101', basedOn: basis('INC-1020') });
+    const response = await post('/api/tickets/INC-1023/assignment', { analystId: 'AN-101', basedOn: basis('INC-1023') });
     expect(response.statusCode).toBe(200);
     expect(response.json().ticket).toMatchObject({ assignedAnalystId: 'AN-101' });
   });
