@@ -1,50 +1,17 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useRevalidator } from 'react-router';
-import { ArrowRight, ExternalLink, RotateCcw, Route } from 'lucide-react';
+import { ExternalLink, RotateCcw, Route } from 'lucide-react';
 import { can, type AuthUser } from '../auth/permissions';
 import { RECRUITER_DEMO_NOTICE, REPOSITORY_URL } from '../config/app';
 import { demoTicketService } from './demoTicketService';
-import { GUIDED_INCIDENT, GUIDED_INCIDENT_START, guidedStopFor } from './guidedIncident';
+import { GUIDED_PATH } from './simulations/definitions';
 
 const linkClass =
   'inline-flex items-center gap-1 rounded-sm font-medium text-blue-700 hover:text-blue-800 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600';
 
-/** The guide shown on each of the guided incident's tickets. */
-function GuidedStopPanel({ pathname }: { pathname: string }) {
-  const current = guidedStopFor(pathname);
-  if (!current) return null;
-  const { stop, index } = current;
-  const next = GUIDED_INCIDENT.stops[index + 1];
-  const total = GUIDED_INCIDENT.stops.length;
-
-  return (
-    <div className="mt-3 border-t border-blue-200/70 pt-3" aria-labelledby="guided-stop-title">
-      <p id="guided-stop-title" className="flex items-center gap-1.5 text-xs font-semibold tracking-wide text-blue-900 uppercase">
-        <Route className="size-3.5" aria-hidden="true" />
-        {GUIDED_INCIDENT.title} · Step {index + 1} of {total}
-      </p>
-      <p className="mt-1 font-medium text-slate-900">{stop.label}</p>
-      <p className="mt-1 max-w-4xl text-slate-700">{stop.focus}</p>
-      <p className="mt-2">
-        {next ? (
-          <Link to={`/tickets/${next.ticketId}`} className={linkClass}>
-            Next: {next.label} ({next.ticketId})
-            <ArrowRight className="size-3.5" aria-hidden="true" />
-          </Link>
-        ) : (
-          <Link to="/" className={linkClass}>
-            Back to the dashboard
-            <ArrowRight className="size-3.5" aria-hidden="true" />
-          </Link>
-        )}
-      </p>
-    </div>
-  );
-}
-
 /**
  * The recruiter demo's compact banner above every page: the persistent
- * synthetic-data label, the guided incident, Reset Demo and the source link.
+ * synthetic-data label, the guided incidents, Reset Demo and the source link.
  * The entry page explains the demo once; Switch role is in the top bar.
  */
 export function DemoBanner({ user }: { user: AuthUser }) {
@@ -52,7 +19,6 @@ export function DemoBanner({ user }: { user: AuthUser }) {
   const revalidator = useRevalidator();
   const [status, setStatus] = useState('');
   const supportTeam = can(user, 'ticket:view_all');
-  const onGuidedStop = supportTeam && guidedStopFor(pathname) !== null;
 
   useEffect(() => {
     if (!status) return;
@@ -63,7 +29,7 @@ export function DemoBanner({ user }: { user: AuthUser }) {
   const reset = async () => {
     demoTicketService().reset();
     await revalidator.revalidate();
-    setStatus('Demo data reset to the original synthetic dataset.');
+    setStatus('Demo data reset to the original synthetic dataset. Guided incidents start again.');
   };
 
   return (
@@ -73,8 +39,8 @@ export function DemoBanner({ user }: { user: AuthUser }) {
           {RECRUITER_DEMO_NOTICE.title}
         </span>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 sm:ml-auto">
-          {supportTeam && !onGuidedStop && (
-            <Link to={GUIDED_INCIDENT_START} className={linkClass}>
+          {supportTeam && pathname !== GUIDED_PATH && (
+            <Link to={GUIDED_PATH} className={linkClass}>
               <Route className="size-3.5" aria-hidden="true" />
               Try a guided incident
             </Link>
@@ -93,7 +59,6 @@ export function DemoBanner({ user }: { user: AuthUser }) {
       <p role="status" className={status ? 'mt-2 font-medium text-blue-900' : 'sr-only'}>
         {status}
       </p>
-      {onGuidedStop && <GuidedStopPanel pathname={pathname} />}
     </section>
   );
 }

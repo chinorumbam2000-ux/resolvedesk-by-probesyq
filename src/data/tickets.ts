@@ -20,7 +20,8 @@ const TINASHE = 'AN-104'; // Clinical Applications Analyst
 const TADIWA = 'AN-105'; // Senior Application Analyst
 const SIMBARASHE = 'AN-106'; // EHR Analyst (access & registration)
 
-const seeds: TicketSeed[] = [
+/** The seed definitions. The recruiter demo's guided simulations replay a ticket from part-way through its steps. */
+export const ticketSeeds: readonly TicketSeed[] = [
   // -------------------------------------------------------------------------
   {
     id: 'INC-1001',
@@ -1471,4 +1472,4 @@ const seeds: TicketSeed[] = [
   },
 ];
 
-export const seedTickets: Ticket[] = seeds.map(buildTicket);
+export const seedTickets: Ticket[] = ticketSeeds.map(buildTicket);

@@ -107,6 +107,12 @@ A separate static build (`npm run build:demo`) replaces the HTTP ticket service 
 synthetic seed data, so the same pages run on GitHub Pages without the API or database. It reuses the shared
 domain behaviour above. See [recruiter-demo.md](recruiter-demo.md).
 
+The demo's guided incidents (`src/demo/simulations`) add a thin layer to that store: a simulation replays a
+seeded ticket from an early step and keeps only what the ticket cannot hold (evidence revealed, the owning
+team's response, the department's recovery). Progress is otherwise derived from the ticket itself, and a
+guard refuses an action taken out of order before the shared workflow rules run. The layer, its route and its
+scenario text are imported only behind the demo flag, so the full application's bundle does not include them.
+
 ## Authentication and authorization in the request flow
 
 Every API request passes the same checks, in order, before any ticket data is read or changed:

@@ -64,6 +64,11 @@ export default defineConfig(({ mode }) => {
           // out entirely (it reads tickets from the API).
           moduleSideEffects: [{ test: /[\\/]src[\\/](data|demo)[\\/]/, sideEffects: false }],
         },
+        // The demo's synthetic tickets and guided-incident scenarios are data, not
+        // code: a chunk of their own keeps the application chunk small.
+        ...(demo
+          ? { output: { manualChunks: (id: string) => (/[\\/]src[\\/](data[\\/]tickets|demo[\\/]simulations[\\/]definitions)\.ts$/.test(id) ? 'demo-data' : undefined) } }
+          : {}),
       },
     },
     server: demo

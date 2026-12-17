@@ -157,6 +157,12 @@ that resolution and the ticket is finished. Keeping them apart:
 Closing requires a closure note. A closed ticket is read-only: the database refuses any further change, and
 a recurrence is reported as a new ticket.
 
+Technical validation and operational recovery are also different. A corrected interface proves results can
+flow again; the department is recovered only when the backlog is released, results entered by hand during
+downtime are reconciled, and staff have stopped the workaround. The guided incidents in the recruiter demo
+show this: the department's state moves from active disruption to restored, and the ticket closes only after
+the department confirms it.
+
 ## Audit history
 
 Every action adds an entry to the ticket's activity history: who did it (name, role, and the signed-in

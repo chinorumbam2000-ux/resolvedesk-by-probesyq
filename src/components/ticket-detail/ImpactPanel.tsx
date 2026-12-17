@@ -1,13 +1,19 @@
+import type { ReactNode } from 'react';
 import { HeartPulse, Stethoscope, Users } from 'lucide-react';
 import type { TicketImpact } from '../../types/ticket';
 import { DetailSection } from './DetailSection';
 
-/** Clinical and operational impact exactly as recorded on the ticket. */
-export function ImpactPanel({ impact }: { impact: TicketImpact }) {
+/**
+ * Clinical and operational impact exactly as recorded on the ticket. `live`
+ * shows the department's current state above it when something tracks it
+ * (the recruiter demo's guided incidents).
+ */
+export function ImpactPanel({ impact, live }: { impact: TicketImpact; live?: ReactNode }) {
   const patientCare = impact.patientCareImpact;
 
   return (
     <DetailSection title="Clinical & Operational Impact" icon={Stethoscope}>
+      {live}
       <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div
           className={`flex items-start gap-2.5 rounded-md border px-3 py-2.5 ${patientCare ? 'border-rose-200 bg-rose-50' : 'border-slate-200 bg-slate-50'}`}

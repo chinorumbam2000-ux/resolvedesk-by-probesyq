@@ -3,7 +3,8 @@ import { seedTickets } from '../data/tickets';
 import { AuthenticationRequiredError, PermissionDeniedError, TicketActionError, TicketValidationError } from '../services/ticketErrors';
 import { latestEventId } from '../utils/ticketWorkflow';
 import { createDemoTicketService, DEMO_PERSONAS, type RoleStorage } from './demoTicketService';
-import { GUIDED_INCIDENT, guidedStopFor } from './guidedIncident';
+import { SIMULATIONS } from './simulations/definitions';
+import { ticketSeeds } from '../data/tickets';
 import routerSource from '../routes/router.tsx?raw';
 import viteConfigSource from '../../vite.config.ts?raw';
 
@@ -210,21 +211,166 @@ describe('static recruiter demo ticket service', () => {
   });
 });
 
-describe('guided incident', () => {
-  it('points at seeded tickets in the documented order', () => {
-    const ids = GUIDED_INCIDENT.stops.map((s) => s.ticketId);
-    expect(ids).toEqual(['INC-1001', 'INC-1005', 'INC-1008']);
-    const byId = new Map(seedTickets.map((t) => [t.id, t]));
-    expect(byId.get('INC-1001')).toMatchObject({ status: 'Closed', category: 'Interface / HL7' });
-    expect(byId.get('INC-1005')?.escalations.length).toBeGreaterThan(0);
-    expect(byId.get('INC-1008')).toMatchObject({ status: 'Escalated' });
-    expect(byId.get('INC-1008')?.escalations.at(-1)?.destination).toBe('Interface Team');
+describe('guided support simulations', () => {
+  const analyst = async () => {
+    const service = make();
+    await service.chooseRole('analyst');
+    return service;
+  };
+  const basedOn = async (service: ReturnType<typeof make>, id: string) => latestEventId((await service.getTicketById(id))!);
+  const note = async (service: ReturnType<typeof make>, id: string, title: string) =>
+    service.addInvestigationNote(id, { title, details: 'Synthetic note recorded during the guided simulation.', basedOn: await basedOn(service, id) });
+  const resolve = async (service: ReturnType<typeof make>, id: string, validationPerformed = 'Synthetic test result reached the LIS with the expected codes; no duplicates.') =>
+    service.resolveTicket(id, {
+      rootCause: 'Middleware update reset its LIS connection settings.',
+      resolutionSummary: 'Vendor restored the connection settings and the queue was released in order.',
+      validationPerformed,
+      basedOn: await basedOn(service, id),
+    });
+  const refusal = async (promise: Promise<unknown>) => {
+    const error = await promise.then(() => null, (e: unknown) => e);
+    expect(error).toBeInstanceOf(TicketActionError);
+    return (error as TicketActionError).errors.form ?? '';
+  };
+
+  it('replays seeded laboratory tickets that exist, from a point before their resolution', () => {
+    expect(SIMULATIONS.length).toBeGreaterThanOrEqual(4);
+    expect(SIMULATIONS.length).toBeLessThanOrEqual(6);
+    expect(new Set(SIMULATIONS.map((s) => s.ticketId)).size).toBe(SIMULATIONS.length);
+    for (const sim of SIMULATIONS) {
+      const seed = ticketSeeds.find((t) => t.id === sim.ticketId)!;
+      expect(seed).toBeDefined();
+      expect(sim.startAfterSteps).toBeGreaterThan(0);
+      expect(sim.startAfterSteps).toBeLessThanOrEqual(seed.steps?.length ?? 0);
+      expect(sim.evidence.length).toBeGreaterThanOrEqual(3);
+      expect(Boolean(sim.escalation) !== Boolean(sim.noEscalation)).toBe(true);
+    }
+    expect(SIMULATIONS.some((s) => s.escalation) && SIMULATIONS.some((s) => !s.escalation)).toBe(true);
   });
 
-  it('finds the stop for a ticket path', () => {
-    expect(guidedStopFor('/tickets/INC-1005')?.index).toBe(1);
-    expect(guidedStopFor('/tickets/INC-1002')).toBeNull();
-    expect(guidedStopFor('/tickets')).toBeNull();
+  it('lists every simulation as not started, for the support team only', async () => {
+    const service = await analyst();
+    expect(service.listSimulations().map((s) => s.status)).toEqual(SIMULATIONS.map(() => 'not_started'));
+    await service.chooseRole('admin');
+    expect(service.listSimulations()).toHaveLength(SIMULATIONS.length);
+    await service.chooseRole('requester');
+    expect(() => service.listSimulations()).toThrow(PermissionDeniedError);
+    expect(() => service.startSimulation('INC-1015')).toThrow(PermissionDeniedError);
+    expect(() => service.getSimulation('INC-1015')).toThrow(PermissionDeniedError);
+  });
+
+  it('starts by replaying the ticket from its early steps, leaving other tickets untouched', async () => {
+    const service = await analyst();
+    service.startSimulation('INC-1015');
+    const ticket = (await service.getTicketById('INC-1015'))!;
+    expect(ticket).toMatchObject({ status: 'In Progress', rootCause: null, troubleshootingNotes: [], escalations: [] });
+    // The analyst takes the ticket through the normal assignment rule, and the replay is set just before now.
+    expect(ticket).toMatchObject({ assignedAnalystId: 'AN-105', updatedAt: NOW.toISOString() });
+    expect(ticket.activityTimeline.at(-1)).toMatchObject({ type: 'assigned', actor: 'Tadiwa Chimukoko' });
+    const reported = NOW.getTime() - Date.parse(ticket.createdAt);
+    expect(reported).toBeGreaterThan(0);
+    expect(reported).toBeLessThan(60 * 60_000);
+    expect(service.getSimulation('INC-1015')?.view).toMatchObject({ status: 'in_progress', evidence: [], impact: { state: 'active' } });
+    expect(await service.getTicketById('INC-1001')).toEqual(seedTickets.find((t) => t.id === 'INC-1001'));
+    expect(service.getSimulation('INC-1001')?.view).toBeNull();
+  });
+
+  it('reveals evidence one check at a time and will not skip to the next step', async () => {
+    const service = await analyst();
+    service.startSimulation('INC-1015');
+    const sim = SIMULATIONS.find((s) => s.ticketId === 'INC-1015')!;
+    for (let i = 1; i <= sim.evidence.length; i++) {
+      service.advanceSimulation('INC-1015');
+      expect(service.getSimulation('INC-1015')?.view?.evidence).toHaveLength(i);
+    }
+    expect(() => service.advanceSimulation('INC-1015')).toThrow(/Record your findings/);
+    expect(service.getSimulation('INC-1015')?.view?.current?.id).toBe('findings');
+  });
+
+  it('refuses to resolve, escalate early, or escalate to the wrong team; the workflow rules still apply', async () => {
+    const service = await analyst();
+    service.startSimulation('INC-1015');
+    expect(await refusal(resolve(service, 'INC-1015'))).toMatch(/Guided simulation/);
+    const escalate = async (destination: string) =>
+      service.escalateTicket('INC-1015', { destination, reason: 'Middleware vendor needed.', notes: 'Analyzers sending; middleware holding results.', basedOn: await basedOn(service, 'INC-1015') });
+    expect(await refusal(escalate('Vendor Support'))).toMatch(/first, follow the evidence/);
+    for (let i = 0; i < 4; i++) service.advanceSimulation('INC-1015');
+    await note(service, 'INC-1015', 'Failure located');
+    expect(await refusal(escalate('Infrastructure Team'))).toMatch(/evidence points to Vendor Support/);
+    expect((await service.getTicketById('INC-1015'))!.escalations).toHaveLength(0);
+  });
+
+  it('works the flagship case end to end: escalation, response, validation, recovery, closure', async () => {
+    const service = await analyst();
+    service.startSimulation('INC-1015');
+    const view = () => service.getSimulation('INC-1015')!.view!;
+    for (let i = 0; i < 4; i++) service.advanceSimulation('INC-1015');
+    await note(service, 'INC-1015', 'Failure located');
+    expect(view().impact.state).toBe('stabilized');
+
+    await service.escalateTicket('INC-1015', {
+      destination: 'Vendor Support',
+      reason: 'Middleware settings changed by the update.',
+      notes: 'Analyzers sending; middleware holding results; connection refused.',
+      basedOn: await basedOn(service, 'INC-1015'),
+    });
+    const escalationId = (await service.getTicketById('INC-1015'))!.escalations.at(-1)!.id;
+    const resume = async () =>
+      service.resumeInvestigation('INC-1015', { escalationId, reason: 'Vendor restored the connection settings.', basedOn: await basedOn(service, 'INC-1015') });
+    expect(await refusal(resume())).toMatch(/has not responded yet/);
+    service.advanceSimulation('INC-1015'); // the vendor's response
+    expect(view().impact.state).toBe('recovering');
+    await resume();
+    await note(service, 'INC-1015', 'Correction recorded');
+
+    // Validation is required by the shared workflow rule, simulation or not.
+    expect(await refusal(resolve(service, 'INC-1015', ''))).toBeDefined();
+    await resolve(service, 'INC-1015');
+    const close = async () => service.closeTicket('INC-1015', { closureNote: 'Reviewed with hematology.', basedOn: await basedOn(service, 'INC-1015') });
+    expect(await refusal(close())).toMatch(/confirm operational recovery/);
+    expect(view().impact.state).toBe('recovering');
+
+    service.advanceSimulation('INC-1015'); // the department confirms recovery
+    expect(view().impact).toMatchObject({ state: 'restored', workaroundActive: false });
+    await close();
+    expect(view().status).toBe('completed');
+    expect(view().progression.map((p) => p.to)).toEqual(['Escalated', 'In Progress', 'Resolved', 'Closed']);
+    expect(service.listSimulations().find((s) => s.definition.ticketId === 'INC-1015')?.status).toBe('completed');
+  });
+
+  it('a case without escalation starts Open, refuses escalation, and needs the investigation started first', async () => {
+    const service = await analyst();
+    service.startSimulation('INC-1006');
+    expect((await service.getTicketById('INC-1006'))!.status).toBe('Open');
+    expect(() => service.advanceSimulation('INC-1006')).toThrow(/Start the investigation/);
+    await service.updateTicketStatus('INC-1006', { status: 'In Progress', reason: 'Starting the investigation.', basedOn: await basedOn(service, 'INC-1006') });
+    service.advanceSimulation('INC-1006');
+    expect(
+      await refusal(
+        service.escalateTicket('INC-1006', { destination: 'Interface Team', reason: 'Order mapping review.', notes: 'Checking the order interface mapping.', basedOn: await basedOn(service, 'INC-1006') }),
+      ),
+    ).toMatch(/does not need another team/);
+  });
+
+  it('keeps simulations separate, restarts cleanly, and Reset Demo restores everything', async () => {
+    const service = await analyst();
+    service.startSimulation('INC-1015');
+    service.startSimulation('INC-1020');
+    service.advanceSimulation('INC-1015');
+    expect(service.getSimulation('INC-1020')?.view?.evidence).toHaveLength(0);
+    service.startSimulation('INC-1015');
+    expect(service.getSimulation('INC-1015')?.view?.evidence).toHaveLength(0);
+    service.reset();
+    expect(service.listSimulations().every((s) => s.status === 'not_started')).toBe(true);
+    expect(await service.getTicketById('INC-1015')).toEqual(seedTickets.find((t) => t.id === 'INC-1015'));
+  });
+
+  it('records the simulation as ordinary ticket history by the signed-in persona', async () => {
+    const service = await analyst();
+    service.startSimulation('INC-1014');
+    for (let i = 0; i < 4; i++) service.advanceSimulation('INC-1014');
+    const ticket = await note(service, 'INC-1014', 'Final never sent');
+    expect(ticket.activityTimeline.at(-1)).toMatchObject({ type: 'note_added', actor: 'Tadiwa Chimukoko' });
   });
 });
 

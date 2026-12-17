@@ -72,29 +72,39 @@ The chosen role is kept in `sessionStorage` (this tab only), so a refresh or a d
 returns to the role selector without reloading, so a ticket a requester just submitted is visible to the
 analyst in the same session.
 
-## Guided incident
+## Guided incidents
 
-"Try a guided incident" walks three seeded tickets in order (`src/demo/guidedIncident.ts`):
+"Try a guided incident" opens a selector of six laboratory incidents (`src/demo/simulations`). Each card
+shows the ticket, department, the systems involved, what the scenario practises, and whether it is not
+started, in progress or completed. Starting one replays the seeded ticket from an early point, assigns it to
+the analyst and opens it with a guided panel:
 
-1. **INC-1001**: CBC results not appearing in the EHR. The result is confirmed final in the LIS, the outbound
-   HL7 ORU result message is found failed in the interface queue, the provider cross-reference is corrected,
-   delivery is validated, and the ticket is resolved and closed.
-2. **INC-1005**: a result-delivery outage escalated to the Infrastructure Team, then resumed, validated and
-   resolved.
-3. **INC-1008**: a pathology report ticket escalated to the Interface Team. The visitor finishes it: resume the
-   investigation, add a note, resolve it with root cause and validation, and close it.
+| Ticket | Department | Systems | Focus |
+| --- | --- | --- | --- |
+| **INC-1015** | Hematology | Analyzer → Middleware → LIS | Interface troubleshooting, vendor escalation, recovery |
+| **INC-1001** | Emergency Department | LIS → Interface engine → EHR | Isolating a result-delivery failure |
+| **INC-1003** | Pediatric clinics and Chemistry | LIS → Interface engine → EHR | Corrected results, Interface Team hand-off |
+| **INC-1006** | Endocrinology clinic | EHR order catalog → Order interface → LIS | Test compendium and order catalog |
+| **INC-1020** | Emergency Department and inpatient units | LIS → Result message → EHR alert rule | Critical-result alerting, safety workaround |
+| **INC-1014** | Infection Prevention and Microbiology | LIS (microbiology) → Interface engine → EHR | Preliminary versus final status |
 
-Other incidents worth opening from the queue:
+The analyst works the incident with the normal ticket actions. Evidence is revealed one check at a time,
+each with what it rules in or out; the root cause is never shown up front. The steps cannot be skipped:
+findings must be recorded before escalating, escalation goes only to the team the evidence points to (and
+only in the two scenarios that need one), the investigation resumes only after that team responds, and the
+shared rules still require root cause, corrective action and validation to resolve. The department's state is
+shown in the Clinical & Operational Impact section and moves from *Active disruption* to *Stabilized by
+workaround*, *Recovering* and *Restored*; the ticket can be closed only after the department confirms recovery,
+which is separate from the technical validation. A completed incident ends with a short case summary.
 
-- **INC-1015**: hematology analyzer results held in the middleware after an update, with downtime results
-  reconciled before the backlog was released.
-- **INC-1003**: a reference-range fix whose corrected results stopped at the interface engine.
-- **INC-1020**: critical results not raising EHR alerts after an LIS upgrade changed its abnormal flags.
-- **INC-1009**: a unit change that mixed values in EHR trends and a quality report (UCUM and LOINC).
-- **INC-1018**: a turnaround-time delay traced stage by stage to an order priority mapping.
+Progress is held in memory for the session; Reset Demo or a refresh starts every incident again. Only the
+support team sees guided incidents. The rest of the queue stays available as before, for example INC-1005
+(escalated to the Infrastructure Team and resumed), INC-1008 (escalated to the Interface Team, ready to be
+finished), INC-1009 (a unit change that mixed values in EHR trends) and INC-1018 (a turnaround-time delay).
 
-ResolveDesk records the support work. It does not process HL7 messages or connect to an LIS, EHR or interface
-engine; those systems in the scenarios are fictional. The demo has 24 incidents: about 60% involve
+ResolveDesk records the support work. It does not process HL7 messages, connect to an LIS, EHR or interface
+engine, or repair them; those systems in the scenarios are fictional, and the guided incidents show the
+analyst coordinating with the teams that own them. The demo has 24 incidents: about 60% involve
 laboratory systems and the rest cover pharmacy, radiology, registration, documentation and access.
 
 ## Routing and base path

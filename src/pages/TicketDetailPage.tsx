@@ -14,8 +14,14 @@ import { TicketDetailHeader } from '../components/ticket-detail/TicketDetailHead
 import { ValidationPanel } from '../components/ticket-detail/ValidationPanel';
 import { MessagePanel } from '../components/ui/MessagePanel';
 import { APP_NAME } from '../config/app';
+import { IS_DEMO } from '../config/runtime';
+import { GuidedImpactStatus, GuidedSimulationPanel } from '../demo/simulations/GuidedSimulationPanel';
 import type { TicketDetailData } from '../routes/loaders';
 import { getQueueReturnPath, isJustCreated } from '../utils/ticketDetail';
+
+// The recruiter demo's guided incidents (demo build only; see src/config/runtime.ts).
+const SimulationPanel = IS_DEMO ? GuidedSimulationPanel : null;
+const SimulationImpact = IS_DEMO ? GuidedImpactStatus : null;
 
 function TicketNotFound({ ticketId }: { ticketId: string }) {
   return (
@@ -73,13 +79,15 @@ function SupportTicketWorkspace({ data }: { data: Extract<TicketDetailData, { vi
 
       <AnalystActions ticket={ticket} analysts={analysts} user={user} actor={actor} workload={workload} />
 
+      {SimulationPanel && <SimulationPanel ticket={ticket} user={user} />}
+
       <div className="mt-6 grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem] xl:grid-rows-[auto_auto_auto_1fr]">
         <DetailSection title="Issue Description" icon={FileText} className="xl:col-start-1 xl:row-start-1">
           <p className="text-sm leading-relaxed whitespace-pre-line text-slate-800">{ticket.description}</p>
         </DetailSection>
 
         <div className="xl:col-start-1 xl:row-start-2">
-          <ImpactPanel impact={ticket.impact} />
+          <ImpactPanel impact={ticket.impact} live={SimulationImpact && <SimulationImpact ticketId={ticket.id} />} />
         </div>
 
         <div className="xl:col-start-1 xl:row-start-3">

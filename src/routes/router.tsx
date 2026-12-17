@@ -5,6 +5,8 @@ import { AppShell } from '../components/layout/AppShell';
 import { InitialLoading } from '../components/layout/InitialLoading';
 import { IS_DEMO } from '../config/runtime';
 import { DemoEntryPage } from '../demo/DemoEntryPage';
+import { GuidedIncidentsPage } from '../demo/simulations/GuidedIncidentsPage';
+import { guidedIncidentsLoader } from '../demo/simulations/guidedIncidentsLoader';
 import { DashboardPage } from '../pages/DashboardPage';
 import { DataErrorPage } from '../pages/DataErrorPage';
 import { NotFoundPage } from '../pages/NotFoundPage';
@@ -45,6 +47,10 @@ import {
 // links then always load the page. Its entry page is the role selector.
 const createRouter = IS_DEMO ? createHashRouter : createBrowserRouter;
 const EntryPage = IS_DEMO ? DemoEntryPage : SignInPage;
+// The demo's guided incidents (src/demo/simulations): no such page in the full application.
+const demoRoutes = IS_DEMO
+  ? [{ path: 'guided', Component: GuidedIncidentsPage, loader: guidedIncidentsLoader, ErrorBoundary: DataErrorPage }]
+  : [];
 
 export const router = createRouter([
   {
@@ -96,6 +102,7 @@ export const router = createRouter([
         lazy: { Component: async () => (await import('../pages/UsersPage')).UsersPage },
         ErrorBoundary: DataErrorPage,
       },
+      ...demoRoutes,
       { path: '*', Component: NotFoundPage },
     ],
   },

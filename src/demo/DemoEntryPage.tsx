@@ -7,7 +7,7 @@ import { rememberSession, safeNextPath } from '../auth/session';
 import { BrandMark } from '../components/layout/BrandLockup';
 import { APP_NAME, APP_SUBTITLE, APP_VENDOR, RECRUITER_DEMO_NOTICE, REPOSITORY_URL } from '../config/app';
 import { DEMO_PERSONAS, demoTicketService } from './demoTicketService';
-import { GUIDED_INCIDENT, GUIDED_INCIDENT_START } from './guidedIncident';
+import { GUIDED_PATH, GUIDED_SUMMARY } from './simulations/definitions';
 
 const ROLE_CHOICES: { role: UserRole; description: string; icon: typeof Headset }[] = [
   {
@@ -123,19 +123,19 @@ export function DemoEntryPage() {
               <Route className="mt-0.5 size-5 shrink-0 text-slate-500" aria-hidden="true" />
               <div>
                 <h2 id="guided-title" className="text-sm font-semibold text-slate-900">
-                  Try a guided incident
+                  Guided incidents
                 </h2>
-                <p className="mt-0.5 text-sm text-slate-600">{GUIDED_INCIDENT.summary}</p>
+                <p className="mt-0.5 text-sm text-slate-600">{GUIDED_SUMMARY}</p>
               </div>
             </div>
             <button
               type="button"
-              onClick={() => void explore('analyst', GUIDED_INCIDENT_START)}
+              onClick={() => void explore('analyst', GUIDED_PATH)}
               disabled={busy !== null}
               className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 self-start rounded-md border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:opacity-70 sm:self-center"
             >
               {busy === 'guided' && <LoaderCircle className="size-4 motion-safe:animate-spin" aria-hidden="true" />}
-              View example incident
+              Choose an incident
             </button>
           </section>
 

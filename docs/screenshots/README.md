@@ -9,7 +9,7 @@ The README shows the dashboard, the ticket detail and the resolution and validat
 
 ## Role selector
 
-The demo's entry page: choose a role, start the guided incident, or open the full-stack source.
+The demo's entry page: choose a role, choose a guided incident, or open the full-stack source.
 
 ![Explore ResolveDesk role selector](01-role-selector.png)
 
@@ -27,7 +27,7 @@ Every ticket, with search, filters, sorting, and priority and status badges.
 
 ## Ticket detail: EHR / LIS results incident
 
-INC-1001, CBC results not appearing in the EHR, opened from the guided incident.
+INC-1001, CBC results not appearing in the EHR, with the option to work it as a guided incident.
 
 ![Ticket detail for INC-1001](04-ticket-detail-ehr-lis.png)
 

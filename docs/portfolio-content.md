@@ -101,7 +101,7 @@ incident). Further images: see [Recommended screenshots](#recommended-screenshot
 
 ### 4. Example support scenario: laboratory result not appearing in the EHR
 
-The guided incident in the live demo follows this synthetic case (INC-1001):
+One of the guided incidents in the live demo is built on this synthetic case (INC-1001):
 
 1. **Reported:** an ED charge nurse cannot see a complete blood count in the EHR for a patient being evaluated
    for possible sepsis. Patient-care impact: yes. Workaround: the laboratory reads results by phone with
@@ -117,9 +117,10 @@ The guided incident in the live demo follows this synthetic case (INC-1001):
    queue is empty.
 8. **Resolved, then closed** after a post-resolution review with credentialing.
 
-INC-1001 itself did not need an escalation. The guided incident continues with escalation: INC-1005 shows an
-outage escalated to the Infrastructure Team and then resumed, and in INC-1008 the visitor takes a pathology
-report ticket that is waiting on the Interface Team through to resolution and closure.
+INC-1001 itself did not need an escalation. The flagship guided incident, INC-1015, does: hematology results
+held in the middleware after a vendor update are escalated to Vendor Support while the analyst keeps the
+ticket, protects the results entered by hand during downtime, and confirms the department's recovery before
+closing.
 
 ### 5. How it works
 
@@ -172,7 +173,7 @@ Five of the ten captures in [`docs/screenshots/`](screenshots/README.md), in thi
 | --- | --- | --- |
 | 1 | [Analyst dashboard](screenshots/02-analyst-dashboard.png) | A support operation at a glance: open, new, in-progress, critical/high and resolved work, average resolution time and the most recent tickets. |
 | 2 | [Ticket queue](screenshots/03-ticket-queue.png) | Triage: priority and status badges, assignment, search and filters across EHR, LIS, interface and departmental systems. |
-| 3 | [Laboratory result ticket](screenshots/04-ticket-detail-ehr-lis.png) | Healthcare support knowledge: a CBC result missing from the EHR, tracked against the outbound ORU^R01 results interface, with the guided-incident walkthrough. |
+| 3 | [Laboratory result ticket](screenshots/04-ticket-detail-ehr-lis.png) | Healthcare support knowledge: a CBC result missing from the EHR, tracked against the outbound ORU^R01 results interface; a guided incident can be started from the ticket. |
 | 4 | [Interface Team escalation](screenshots/06-interface-escalation.png) | Troubleshooting and collaboration: investigation notes from the LIS to EHR filing, and an escalation with reason, notes and change reference. |
 | 5 | [Root cause, resolution and validation](screenshots/07-resolution-validation.png) | Support discipline: documented root cause, corrective action, validation and closure review, beside the investigation. |
 
@@ -181,21 +182,20 @@ For a single image, use #1 or #3.
 ## Guided demo path
 
 **Short instruction (for the portfolio page or a message):**
-Recommended demo: select **Application Analyst** → **Try a guided incident** → follow the laboratory-result
-scenario.
+Recommended demo: select **Application Analyst** → **Try a guided incident** → start INC-1015, the
+hematology results held in the middleware.
 
 **Full path (about five minutes):**
 
 1. Open the live demo and choose **Application Analyst**.
 2. Look over the **dashboard**.
-3. Select **Try a guided incident**. It opens INC-1001, the laboratory result not appearing in the EHR.
-4. Read **Clinical & Operational Impact**: patient-care impact and the phone read-back workaround.
-5. Read **Investigation & Troubleshooting**: LIS confirmed, failed ORU message in the interface queue,
-   provider cross-reference, corrective action, delivery verified.
-6. Read **Root Cause**, **Resolution** and **Validation**, then the closure and the **Activity Timeline**.
-7. Select **Next** for INC-1005: escalation to the Infrastructure Team and the resumed investigation.
-8. Select **Next** for INC-1008: a ticket escalated to the Interface Team. Resume it, add a note, resolve it
-   with root cause and validation, and close it.
+3. Select **Try a guided incident**, then **Start** on INC-1015 (Hematology · Analyzer → Middleware → LIS).
+4. Follow the evidence: check the analyzers, the LIS, the middleware queue and the change log, then record
+   the findings as an investigation note.
+5. Escalate to Vendor Support with a hand-off note, record the vendor's response and resume the investigation.
+6. Record the corrective action, resolve with root cause and validation, confirm with Hematology that the
+   workflow is back, and close the ticket. Watch **Clinical & Operational Impact** change at each stage.
+7. Read the case summary, or start another of the six incidents from **All guided incidents**.
 
 ---
 
@@ -216,8 +216,9 @@ React · TypeScript · Fastify · PostgreSQL · REST API · RBAC · Server-side 
 - Server-side authorization on every API request, with sessions in HttpOnly cookies and scrypt password
   hashing.
 - Optimistic concurrency: a change based on an outdated view of a ticket is refused with an explanation.
-- Over 900 automated tests (768 unit tests and 172 PostgreSQL integration tests) in the repository.
-- A static recruiter demo, deployed by GitHub Actions on every push at no hosting cost.
+- Over 900 automated tests (775 unit tests and 172 PostgreSQL integration tests) in the repository.
+- A static recruiter demo with six guided laboratory incidents, deployed by GitHub Actions on every push at
+  no hosting cost.
 
 ## Positioning alongside Signal by ProbeSyQ
 
@@ -256,8 +257,8 @@ on GitHub)
 ResolveDesk is a healthcare application-support platform I designed and built around realistic EHR, LIS and
 interface incidents. It follows an issue the way an application analyst would: report with patient-care
 impact, triage and assignment, investigation, escalation to the Interface or Infrastructure team, then a
-documented root cause, corrective action and validation before resolution and closure. The guided demo walks
-through a laboratory result that failed to reach the EHR because of an HL7 ORU delivery error. It is a
+documented root cause, corrective action and validation before resolution and closure. Six guided
+incidents let a visitor work laboratory cases from the first evidence to the department's restored workflow. It is a
 working full-stack application (React, TypeScript, Fastify, PostgreSQL) with role-based access and an audit
 history, demonstrated with synthetic data only.
 
@@ -285,7 +286,7 @@ involved, and proving the fix before closing it. I built ResolveDesk to model th
 
 A requester reports an issue with its department, scope, patient-care impact and workaround. An analyst
 triages and assigns it, records troubleshooting notes, and can escalate to the Interface, Infrastructure or
-Vendor team and resume when they respond. The guided example is a CBC that didn't appear in the EHR. The
+Vendor team and resume when they respond. One example is a CBC that didn't appear in the EHR. The
 result was final in the LIS, the outbound ORU message had failed because a provider identifier changed
 during re-credentialing, the cross-reference was fixed, the messages were resubmitted, and display was
 validated with the ED.

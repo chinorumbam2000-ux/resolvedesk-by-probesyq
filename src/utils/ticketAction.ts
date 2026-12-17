@@ -82,10 +82,10 @@ export type TicketActionName = keyof typeof TICKET_ACTIONS;
 
 /** Builds one operation per analyst action from its rule and permission (each ticket store supplies how to perform it). */
 export function mapTicketActions<Operation>(
-  perform: (permission: Permission, rule: TicketAction) => Operation,
+  perform: (permission: Permission, rule: TicketAction, name: TicketActionName) => Operation,
 ): Record<TicketActionName, Operation> {
   const entries = Object.entries(TICKET_ACTIONS) as [TicketActionName, { rule: TicketAction; permission: Permission }][];
-  return Object.fromEntries(entries.map(([name, { rule, permission }]) => [name, perform(permission, rule)])) as Record<
+  return Object.fromEntries(entries.map(([name, { rule, permission }]) => [name, perform(permission, rule, name)])) as Record<
     TicketActionName,
     Operation
   >;

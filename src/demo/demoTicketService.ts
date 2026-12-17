@@ -1,7 +1,8 @@
 import { can, type AuthUser, type Permission, type UserRole } from '../auth/permissions';
 import { analysts as seedAnalysts } from '../data/analysts';
 import { DEMO_ACCOUNTS, type DemoAccount } from '../data/demoAccounts';
-import { seedTickets } from '../data/tickets';
+import { buildTicket } from '../data/buildTicket';
+import { seedTickets, ticketSeeds } from '../data/tickets';
 import type { UserSummary } from '../services/apiContract';
 import { AuthenticationRequiredError, PermissionDeniedError, TicketActionError } from '../services/ticketErrors';
 import type { SignInResult, TicketService } from '../services/ticketService';
@@ -15,8 +16,21 @@ import {
   prepareTicketSubmission,
   resolveActor,
   type TicketAction,
+  type TicketActionName,
 } from '../utils/ticketAction';
 import { createNewTicket, nextTicketId } from '../utils/ticketIntake';
+import { assignTicket, latestEventId } from '../utils/ticketWorkflow';
+import { SIMULATIONS, simulationFor, type SimulationDefinition } from './simulations/definitions';
+import {
+  initialSimulationState,
+  reveal,
+  simulationGuard,
+  simulationStatus,
+  simulationView,
+  type SimulationState,
+  type SimulationStatus,
+  type SimulationView,
+} from './simulations/progress';
 
 /**
  * The static recruiter demo's ticket service: the same interface as the HTTP
@@ -91,6 +105,33 @@ interface DemoState {
   tickets: Ticket[];
   /** Ticket id → the requester account that submitted it (as the database's requester_user_id). */
   owners: Map<string, string>;
+  /** Ticket id → progress of a started guided simulation (src/demo/simulations). */
+  simulations: Map<string, SimulationState>;
+}
+
+/** A replayed guided incident's latest event lands this long before the analyst starts it. */
+const REPLAY_LEAD_MS = 10 * 60_000;
+
+/** The ticket with every timestamp moved by the same amount, so its latest event falls at `latestAt`. */
+function shiftTimes(ticket: Ticket, latestAt: number): Ticket {
+  const delta = latestAt - Date.parse(ticket.updatedAt);
+  const move = (iso: string) => new Date(Date.parse(iso) + delta).toISOString();
+  const moveOrNull = (iso: string | null) => (iso === null ? null : move(iso));
+  return {
+    ...ticket,
+    createdAt: move(ticket.createdAt),
+    updatedAt: move(ticket.updatedAt),
+    resolvedAt: moveOrNull(ticket.resolvedAt),
+    closedAt: moveOrNull(ticket.closedAt),
+    troubleshootingNotes: ticket.troubleshootingNotes.map((n) => ({ ...n, createdAt: move(n.createdAt) })),
+    escalations: ticket.escalations.map((x) => ({ ...x, escalatedAt: move(x.escalatedAt) })),
+    activityTimeline: ticket.activityTimeline.map((e) => ({ ...e, timestamp: move(e.timestamp) })),
+  };
+}
+
+export interface SimulationSummary {
+  definition: SimulationDefinition;
+  status: SimulationStatus;
 }
 
 /** A fresh copy of the synthetic seed data, linked to the demo accounts as the database seed links them. */
@@ -102,7 +143,7 @@ function initialState(): DemoState {
       if (tickets.some((t) => t.id === link.ticketId && t.requester === link.requester)) owners.set(link.ticketId, account.id);
     }
   }
-  return { analysts: structuredClone(seedAnalysts), tickets, owners };
+  return { analysts: structuredClone(seedAnalysts), tickets, owners, simulations: new Map() };
 }
 
 /** When the synthetic accounts were created: before the first seeded ticket. */
@@ -147,12 +188,23 @@ export function createDemoTicketService({ storage = defaultStorage(), now = () =
   // Callers get copies: nothing outside this service can change the store.
   const copy = structuredClone;
 
+  /** The started simulation for a ticket, if any. */
+  const activeSimulation = (ticketId: string) => {
+    const definition = simulationFor(ticketId);
+    const progress = state.simulations.get(ticketId);
+    return definition && progress ? { definition, progress } : null;
+  };
+
   const perform =
-    (permission: Permission, action: TicketAction) =>
+    (permission: Permission, action: TicketAction, name: TicketActionName) =>
     async (ticketId: string, input: unknown): Promise<Ticket> => {
       const user = requireUser(permission);
       const ticket = find(ticketId);
       if (!ticket) throw new TicketActionError({ form: `Ticket ${ticketId} was not found.` }, 'not_found');
+      // A guided simulation only stops a step being skipped; the workflow rules below still decide the rest.
+      const simulation = activeSimulation(ticketId);
+      const refused = simulation && simulationGuard(simulation.definition, ticket, simulation.progress, name, input);
+      if (refused) throw new TicketActionError({ form: refused });
       const changed = applyTicketAction(ticket, input, action, { actor: resolveActor(user, state.analysts), analysts: state.analysts, now: now() });
       state.tickets = state.tickets.map((t) => (t.id === ticketId ? changed : t));
       return copy(changed);
@@ -242,6 +294,67 @@ export function createDemoTicketService({ storage = defaultStorage(), now = () =
       state.tickets = [...state.tickets, ticket];
       if (!onBehalf) state.owners.set(ticket.id, user.id);
       return copy(ticket);
+    },
+
+    // -----------------------------------------------------------------------
+    // Guided support simulations (demo only; in memory, cleared by Reset Demo)
+    // -----------------------------------------------------------------------
+
+    /** Every simulation with its status in this session. */
+    listSimulations(): SimulationSummary[] {
+      requireUser('ticket:view_all');
+      return SIMULATIONS.map((definition) => ({
+        definition,
+        status: simulationStatus(find(definition.ticketId), state.simulations.get(definition.ticketId)),
+      }));
+    },
+
+    /** The simulation offered on a ticket: its definition, and its progress once started. */
+    getSimulation(ticketId: string): { definition: SimulationDefinition; view: SimulationView | null } | null {
+      requireUser('ticket:view_all');
+      const definition = simulationFor(ticketId);
+      const ticket = find(ticketId);
+      if (!definition || !ticket) return null;
+      const progress = state.simulations.get(ticketId);
+      return { definition, view: progress ? simulationView(definition, copy(ticket), progress) : null };
+    },
+
+    /**
+     * Starts (or restarts) a simulation: the ticket is replayed from the
+     * point the simulation begins, rebuilt from its own seed steps.
+     */
+    startSimulation(ticketId: string): void {
+      const definition = simulationFor(ticketId);
+      const seed = ticketSeeds.find((s) => s.id === ticketId);
+      const user = requireUser('ticket:add_note');
+      if (!definition || !seed) throw new TicketActionError({ form: `No guided simulation for ${ticketId}.` }, 'not_found');
+      const startedAt = now();
+      // The incident is replayed as if it was reported shortly before now, keeping the seed's intervals.
+      let replay = shiftTimes(
+        buildTicket({ ...seed, steps: (seed.steps ?? []).slice(0, definition.startAfterSteps) }),
+        startedAt.getTime() - REPLAY_LEAD_MS,
+      );
+      // The analyst who starts it takes the ticket, through the same assignment rule and audit event as Reassign.
+      const actor = resolveActor(user, state.analysts);
+      if (user.analystId && replay.assignedAnalystId !== user.analystId) {
+        replay = applyTicketAction(
+          replay,
+          { analystId: user.analystId, reason: 'Picked up as a guided incident.', basedOn: latestEventId(replay) },
+          assignTicket,
+          { actor, analysts: state.analysts, now: startedAt },
+        );
+      }
+      state.tickets = state.tickets.map((t) => (t.id === ticketId ? replay : t));
+      state.simulations.set(ticketId, initialSimulationState(replay, startedAt.toISOString()));
+    },
+
+    /** Reveals the next piece of evidence, the owning team's correction, or the department's recovery. */
+    advanceSimulation(ticketId: string): void {
+      requireUser('ticket:add_note');
+      const simulation = activeSimulation(ticketId);
+      const ticket = find(ticketId);
+      if (!simulation || !ticket) throw new TicketActionError({ form: 'Start the simulation first.' });
+      state.simulations.set(ticketId, reveal(simulation.definition, ticket, simulation.progress));
     },
 
     ...mapTicketActions(perform),

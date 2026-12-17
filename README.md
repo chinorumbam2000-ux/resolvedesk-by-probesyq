@@ -6,7 +6,8 @@ ecosystem.
 **[Live Demo](https://chinorumbam2000-ux.github.io/resolvedesk-by-probesyq/)** (no account needed) ·
 **[View Source](https://github.com/chinorumbam2000-ux/resolvedesk-by-probesyq)**
 
-Recommended path: **Application Analyst** → **Try a guided incident** → follow the laboratory-result scenario.
+Recommended path: **Application Analyst** → **Try a guided incident** → work a laboratory incident from the
+first evidence to the department's restored workflow.
 
 ## Overview
 
@@ -170,7 +171,7 @@ npm run test:db   # database integration tests (TEST_DATABASE_URL; the database 
 | **Authentication & authorization** | Sign-in, sessions and expiry, cookie attributes, rate limiting; every route for every role; requester ownership; refused requests leave the database unchanged |
 | **Concurrency** | Simultaneous changes (exactly one wins) and stale forms refused with 409 |
 
-At version 0.9.0: 768 unit tests and 172 database integration tests, all passing. Releases are also checked in
+At version 0.9.0: 775 unit tests and 172 database integration tests, all passing. Releases are also checked in
 a real browser (Microsoft Edge, driven by Playwright) against an isolated database; those browser suites are
 not yet part of this repository.
 
@@ -193,7 +194,7 @@ src/                React app and code shared with the server
   pages/            One component per route
   routes/           Router, loaders and actions
   services/         HTTP client for the API, and the API contract
-  demo/             Static recruiter demo: in-memory synthetic store, role selector, demo banner
+  demo/             Static recruiter demo: in-memory synthetic store, role selector, demo banner, guided incidents
   utils/            Shared domain rules: intake, workflow, ticket actions, stored-record checks, metrics
   types/ data/      Domain model and vocabularies; synthetic seed data
 server/             API server
