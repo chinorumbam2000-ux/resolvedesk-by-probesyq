@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>ResolveDesk by ProbeSyQ</title>
+    <script>
+      (function () {
+        var base = "/resolvedesk-by-probesyq/";
+        var path = location.pathname.indexOf(base) === 0 ? location.pathname.slice(base.length) : '';
+        location.replace(base + (path ? '#/' + path + location.search : ''));
+      })();
+    </script>
+  </head>
+  <body>
+    <p><a href="/resolvedesk-by-probesyq/">Open ResolveDesk by ProbeSyQ</a></p>
+  </body>
+</html>

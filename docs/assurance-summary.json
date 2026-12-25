@@ -1,0 +1,13 @@
+{
+  "fingerprint": "2b72830070f241c5",
+  "requestsToApi": 4402,
+  "requestsToWorkspace": 23644,
+  "dashboards": 413,
+  "dashboardsUnderLoad": 95,
+  "knowledgeSets": 300,
+  "differences": 0,
+  "faultsPlanted": 22,
+  "faultsCaught": 22,
+  "unitTests": 1003,
+  "databaseTests": 265
+}
